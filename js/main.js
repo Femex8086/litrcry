@@ -1,0 +1,64 @@
+/* ---------- render ---------- */
+let rid=0;
+let filterTimer=null;
+function backendErrorPanel(error){return`<div class="card p-8 text-center" role="alert"><h1 class="text-xl font-extrabold">Backend unavailable</h1><p class="mt-3 text-sm text-slate-600">${esc(apiErrorMessage(error,'The server could not load this page.'))}</p><button class="btn-s mt-5" data-do="retry">Try again</button></div>`}
+async function draw(){const r=route(),my=++rid,app=$('#app');
+ if(r==='admin-login'){app.innerHTML=adminLogin();return}
+ try{
+  if(r.startsWith('admin')){
+   app.innerHTML=layout(r,sk());
+   const authenticated=await svc.getAdminSession();if(my!==rid)return;
+   if(!authenticated){go('admin-login');return}
+   const jobs=[svc.getSettings(),svc.list(r==='admin-registrations'?{search:A.q,department:A.dept,year:A.year,activityCode:A.act}: {})];
+   if(r==='admin')jobs.push(svc.getOverview());
+   const result=await Promise.all(jobs);if(my!==rid)return;const[s,rs,summary]=result;A.regs=rs;
+   app.innerHTML=layout(r,r==='admin'?overview(rs,summary):r==='admin-registrations'?regsPg():settingsPg(s));return;
+  }
+  const[s,activities]=await Promise.all([svc.getSettings(),svc.getActivities()]);if(my!==rid)return;
+  app.innerHTML=r==='register'?register(s,activities):r==='success'?successPg(s):home(s,activities);
+  if(scrollTo){const t=document.getElementById(scrollTo);scrollTo=null;t&&t.scrollIntoView()}
+ }catch(error){if(my!==rid)return;app.innerHTML=r.startsWith('admin')?layout(r,backendErrorPanel(error)):backendErrorPanel(error)}
+}
+window.addEventListener('hashchange',()=>{navOpen=false;closeModal();if(!route().startsWith('admin-reg'))A.regs=null;window.scrollTo(0,0);draw()});
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b)return;const v=b.dataset.v;
+ switch(b.dataset.do){
+  case'scroll':navOpen=false;if(route()!=='home'){scrollTo=v;go('home')}else{navOpen=false;draw().then(()=>document.getElementById(v)?.scrollIntoView())}break;
+  case'navtoggle':navOpen=!navOpen;draw();break;case'navclose':navOpen=false;break;
+  case'retry':draw();break;
+  case'preact':if(!F.acts.includes(v)){F.acts.push(v);if(v==='hunt')F.members=[{fullName:'',mobile:''}]}break;
+  case'tact':{const on=F.acts.includes(v);F.acts=on?F.acts.filter(x=>x!==v):[...F.acts,v];if(v==='hunt')F.members=on?[]:[{fullName:'',mobile:''}];draw();break}
+  case'copy':try{await navigator.clipboard.writeText(v);toast('Registration ID copied')}catch{toast('Select the ID and copy it manually','err')}break;
+  case'pw':pwShow=!pwShow;{const a=$('#l-e').value;draw().then(()=>{$('#l-e').value=a})}break;
+  case'logout':try{await svc.logout();A.regs=null;go('admin-login')}catch(x){toast(apiErrorMessage(x,'Could not sign out. Try again.'),'err')}break;
+  case'mclose':closeModal();break;case'mclose-bg':if(e.target===b)closeModal();break;
+  case'view':modal(details(A.regs.find(r=>r.registrationId===v)));break;
+  case'edit':{const r=A.regs.find(x=>x.registrationId===v);EM={...r,selectedActivities:[...r.selectedActivities]};modal(editForm());break}
+  case'del':{const r=A.regs.find(x=>x.registrationId===v);modal(`<h2 class="text-lg font-extrabold">Cancel registration?</h2><p class="mt-2 text-sm text-slate-600">Cancel ${esc(r.fullName)} (${r.registrationId})? This action cannot be undone.</p><div class="flex gap-2 mt-5"><button class="btn-d" data-do="delok" data-v="${v}">Cancel registration</button><button class="btn-s" data-do="mclose">Keep registration</button></div>`);break}
+  case'delok':try{await svc.cancelRegistration(v);A.regs=A.regs.filter(r=>r.registrationId!==v);closeModal();$('#tbl').innerHTML=tbl();toast('Registration cancelled')}catch(x){toast(apiErrorMessage(x,'Could not cancel registration. Try again.'),'err')}break;
+  case'csv':try{const csv=await svc.exportRegistrations({search:A.q,department:A.dept,year:A.year,activity_code:A.act});modal(`<h2 class="text-lg font-extrabold">Export CSV</h2><p class="text-sm text-slate-500 mt-1">CSV data was prepared by the secure server.</p><textarea id="csvt" class="inp mt-3 h-40 font-mono text-xs" readonly>${esc(csv)}</textarea><div class="flex gap-2 mt-4"><button class="btn-p" data-do="csvdl">Download file</button><button class="btn-s" data-do="csvcp">Copy text</button><button class="btn-s" data-do="mclose">Close</button></div>`)}catch(x){toast(apiErrorMessage(x,'Could not export registrations. Try again.'),'err')}break;
+  case'csvdl':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#csvt').value],{type:'text/csv'}));a.download='digital-iq-2026-registrations.csv';a.click();break}
+  case'csvcp':{const t=$('#csvt');t.select();try{await navigator.clipboard.writeText(t.value);toast('CSV copied')}catch{toast('Press Ctrl+C to copy the selected text','err')}break}}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.f){F[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='department'||t.type==='checkbox'&&false)draw();if(E[t.dataset.f]){delete E[t.dataset.f]}}
+ else if(t.dataset.m!==undefined){F.members[+t.dataset.m][t.dataset.k]=t.value;if(t.dataset.k==='department')draw()}
+ else if(t.dataset.a){A[t.dataset.a]=t.value;clearTimeout(filterTimer);filterTimer=setTimeout(async()=>{try{A.regs=await svc.list({search:A.q,department:A.dept,year:A.year,activityCode:A.act});if(route()==='admin-registrations')$('#tbl').innerHTML=tbl()}catch(error){if(route()==='admin-registrations')$('#tbl').innerHTML=backendErrorPanel(error)}},250)}
+ else if(t.dataset.e){EM[t.dataset.e]=t.value;if(t.dataset.e==='department'){const f=t.id;$('#modal [role=dialog]').innerHTML=editForm();const n=document.getElementById(f);n&&n.focus()}}
+ else if(t.dataset.ea){const k=t.dataset.ea;EM.selectedActivities=t.checked?[...EM.selectedActivities,k]:EM.selectedActivities.filter(x=>x!==k)}});
+document.addEventListener('submit',async e=>{e.preventDefault();const id=e.target.id;
+ if(id==='rf')submit();
+ if(id==='lf'){const b=e.target.querySelector('button.btn-p');b.disabled=true;try{await svc.login($('#l-e').value.trim(),$('#l-p').value);go('admin')}catch(error){b.disabled=false;$('#lerr').textContent=apiErrorMessage(error,'Sign-in failed. Please try again.')}}
+ if(id==='sf'){const g=i=>document.getElementById(i),o=fromInp(g('s-o').value),d=fromInp(g('s-dl').value);
+  if(o&&d&&d<=o){g('serr').textContent='The deadline must be later than the opening date.';return}
+  if(!g('s-n').value.trim()){g('serr').textContent='Enter an event name.';return}
+  try{await svc.updateSettings({eventName:g('s-n').value.trim(),tagline:g('s-t').value.trim(),eventDate:fromInp(g('s-d').value),venue:g('s-v').value.trim(),description:g('s-ds').value.trim(),contactDetails:g('s-c').value.trim(),registrationEnabled:g('s-e').checked,registrationOpensAt:o,registrationDeadline:d});g('serr').textContent='';toast('Settings saved')}catch(error){g('serr').textContent=apiErrorMessage(error,'Settings could not be saved. Try again.')}}
+ if(id==='ef'){const e2=EM;if(!normName(e2.fullName)){$('#eerr').textContent='Enter a full name.';return}
+  if(!normMobile(e2.mobile)){$('#eerr').textContent='Enter a valid 10-digit mobile number.';return}
+  if(!e2.selectedActivities.length){$('#eerr').textContent='Select at least one activity.';return}
+  try{const u=await svc.update(e2.registrationId,{fullName:normName(e2.fullName),department:e2.department,customDepartment:e2.department==='Other'?e2.customDepartment:undefined,year:e2.year,mobile:normMobile(e2.mobile),email:e2.email,selectedActivities:e2.selectedActivities});
+   A.regs=A.regs.map(r=>r.registrationId===u.registrationId?u:r);closeModal();$('#tbl').innerHTML=tbl();toast('Registration updated')}catch{$('#eerr').textContent='Could not save. The mobile number may already be registered.'}}});
+document.addEventListener('keydown',e=>{const m=$('#modal [role=dialog]');if(!m)return;
+ if(e.key==='Escape')closeModal();
+ if(e.key==='Tab'){const f=[...m.querySelectorAll('input,select,button,textarea')].filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+draw();

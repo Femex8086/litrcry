@@ -1,0 +1,22 @@
+/* DIGITAL IQ 2026 styles */
+/* Component classes (plain CSS) */
+.btn,.btn-p,.btn-s,.btn-d{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:9999px;padding:.625rem 1.25rem;min-height:44px;font-size:.875rem;line-height:1.25rem;font-weight:600;transition:background-color .15s,opacity .15s;cursor:pointer}
+.btn:focus-visible,.btn-p:focus-visible,.btn-s:focus-visible,.btn-d:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.btn:disabled,.btn-p:disabled,.btn-s:disabled,.btn-d:disabled{opacity:.5;cursor:not-allowed}
+.btn-p{background:#2563eb;color:#fff}.btn-p:hover{background:#1d4ed8}
+.btn-s{background:#fff;color:#1e293b;border:1px solid #e2e8f0}.btn-s:hover{background:#f8fafc}
+.btn-d{background:#dc2626;color:#fff}.btn-d:hover{background:#b91c1c}
+.inp{width:100%;border-radius:.75rem;border:1px solid #e2e8f0;background:#fff;padding:.625rem .875rem;min-height:44px;font-size:1rem;line-height:1.25rem}
+@media(min-width:640px){.inp{font-size:.875rem}}
+.inp:focus-visible{outline:2px solid #2563eb}
+.lbl{display:block;font-size:.875rem;line-height:1.25rem;font-weight:600;margin-bottom:.375rem}
+.card{background:#fff;border:1px solid rgba(226,232,240,.8);border-radius:1rem;box-shadow:0 8px 30px -14px rgba(40,90,170,.25)}
+
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;height:100%}
+body{font-family:Sora,system-ui,sans-serif;background:#f7faff;color:#0f1b3d;min-height:100%;overflow-x:clip}
+svg,img{max-width:100%}
+.grid-bg{background-image:radial-gradient(#c9dcf5 1px,transparent 1px);background-size:20px 20px}
+.bits{font-family:ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9db8e0;overflow:hidden;word-break:break-all;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes pulse2{0%,100%{opacity:.4}50%{opacity:1}} .sk{animation:pulse2 1.2s infinite;background:#e3ecf9;border-radius:.75rem}
