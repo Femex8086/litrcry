@@ -19,7 +19,7 @@ function apiRoute(name,params={}){
 }
 
 async function apiRequest(routeName,{method='GET',params={},query,body,responseType='json'}={}){
- const supported=['publicSettings','activeActivities','participantRegistration','teamRegistration'];
+ const supported=['publicSettings','activeActivities','participantRegistration','teamRegistration','adminSession','adminOverview','adminRegistrations','adminBootstrap'];
  if(!supported.includes(routeName))throw new ApiError('BACKEND_NOT_CONFIGURED');
  const endpoint='https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-api';
  const headers={Accept:'application/json','Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'};
@@ -129,6 +129,7 @@ const svc={
   catch(error){await supabaseClient.auth.signOut();throw error;}
   return true;
  },
+ async sendAdminSetupInvite(){const result=await apiRequest('adminBootstrap',{method:'POST',body:{email:'farismc563@gmail.com'}});if(result?.ok!==true)throw new ApiError(result?.code||'SETUP_EMAIL_FAILED');return true},
  async getAdminSession(){
   const {data}=await supabaseClient.auth.getSession();if(!data?.session)return false;
   try{const result=await apiRequest('adminSession');return result?.authenticated===true}
