@@ -33,6 +33,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'navtoggle':navOpen=!navOpen;draw();break;case'navclose':navOpen=false;break;
   case'retry':draw();break;
   case'paynow':paymentOpen=!paymentOpen;draw();break;
+  case'check-participant':{
+   if(!normName(F.fullName)||!normMobile(F.mobile)){participantCheckError='Enter your full name and a valid mobile number first.';draw();break}
+   checkingParticipant=true;participantCheckError='';draw();
+   try{
+    participantCheck=await svc.checkExistingParticipant(F.fullName,F.mobile);
+    if(participantCheck.isTreasureHuntMember)F.acts=F.acts.filter(x=>x!=='hunt');
+    checkingParticipant=false;draw();
+   }catch(error){
+    checkingParticipant=false;
+    participantCheckError=error.code==='RATE_LIMITED'?'Too many checks. Please wait and try again.':'Could not check these details. Please try again.';
+    draw();
+   }
+   break;
+  }
   case'preact':if(!F.acts.includes(v)){F.acts.push(v);if(v==='hunt')F.members=[{fullName:'',mobile:''}]}break;
   case'tact':{const on=F.acts.includes(v);F.acts=on?F.acts.filter(x=>x!==v):[...F.acts,v];if(v==='hunt')F.members=on?[]:[{fullName:'',mobile:''}];draw();break}
   case'copy':try{await navigator.clipboard.writeText(v);toast('Registration ID copied')}catch{toast('Select the ID and copy it manually','err')}break;
