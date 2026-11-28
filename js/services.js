@@ -1,3 +1,4 @@
+const supabaseClient=window.supabase.createClient('https://irkndpnqkextbcbgypdi.supabase.co','sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 /* ---------- server API client ----------
    No route is assumed to exist. Cloudflare Pages must inject a reviewed
    window.DIQ_API_ROUTES map before this file is loaded. Missing routes fail
@@ -118,12 +119,33 @@ const svc={
  async quoteFee(fullName,mobile){const result=await apiRequest('feeQuote',{method:'POST',body:{full_name:normName(fullName),mobile:normMobile(mobile)}});if(result?.ok!==true||!Number.isFinite(Number(result.amount_rupees)))throw new ApiError(result?.code||'INVALID_SERVER_RESPONSE');return result},
  async submitUtrPayment({fullName,mobile,utr}){const result=await apiRequest('paymentSubmission',{method:'POST',body:{full_name:normName(fullName),mobile:normMobile(mobile),utr:String(utr||'').trim()}});if(result?.ok!==true||!result.payment_id||result.status!=='pending')throw new ApiError(result?.code||'INVALID_SERVER_RESPONSE');return result},
  async login(email,password){
-  const result=await apiRequest('adminLogin',{method:'POST',body:{email:String(email||'').trim(),password:String(password||'')}});
-  if(result?.authenticated!==true)throw new ApiError('AUTHENTICATION_FAILED');
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:String(email||'').trim().toLowerCase(),password:String(password||'')});
+  if(error)throw new ApiError('AUTHENTICATION_FAILED');
+  const session=data?.session;
+  if(!session)throw new ApiError('AUTHENTICATION_FAILED');
+  try{const result=await apiRequest('adminSession');if(result?.authenticated!==true)throw new ApiError('NOT_AUTHORIZED');}
+  catch(error){await supabaseClient.auth.signOut();throw error;}
   return true;
  },
- async getAdminSession(){try{const result=await apiRequest('adminSession');return result?.authenticated===true}catch(error){if(error.status===401||error.status===403)return false;throw error}},
- async logout(){await apiRequest('adminLogout',{method:'POST',body:{}})},
+ async getAdminSession(){
+  const {data}=await supabaseClient.auth.getSession();if(!data?.session)return false;
+  try{const result=await apiRequest('adminSession');return result?.authenticated===true}
+  catch(error){if(error.status===401||error.status===403||error.code==='NOT_AUTHORIZED')return false;throw error}
+ },
+ async logout(){await supabaseClient.auth.signOut()},
+ async requestPasswordReset(email){
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(String(email||'').trim().toLowerCase(),{redirectTo:window.location.origin+'/index.html#admin-reset-password'});
+  if(error)throw new ApiError('RESET_EMAIL_FAILED');
+  return true;
+ },
+ async updateAdminPassword(password){
+  const {data}=await supabaseClient.auth.getSession();
+  if(!data?.session)throw new ApiError('RECOVERY_SESSION_INVALID');
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error)throw new ApiError('PASSWORD_UPDATE_FAILED');
+  await supabaseClient.auth.signOut();
+  return true;
+ },
  async getOverview(){const result=await apiRequest('adminOverview');if(!result||!Number.isFinite(Number(result.registered_participants))||!result.activities||typeof result.activities!=='object')throw new ApiError('INVALID_SERVER_RESPONSE');return result},
  async list(filters={}){
   const all=[];const limit=250;let offset=0;
