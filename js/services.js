@@ -160,6 +160,12 @@ function apiErrorMessage(error,fallback='The request could not be completed. Ple
   REQUEST_UNAVAILABLE:'We could not verify those details. Check them and try again.',
   IDENTITY_REQUIRES_REVIEW:'We could not verify those details. Contact the event organizers.',
   INVALID_TEAM:'Enter the second participant’s name and a different valid mobile number.',
+  INVALID_EMAIL:'Enter a valid email address or leave the email field empty.',
+  INVALID_DETAILS:'Check your name, mobile number, department and year.',
+  INVALID_ACTIVITIES:'Select at least one available activity.',
+  ACTIVITY_UNAVAILABLE:'One of the selected activities is currently unavailable.',
+  TEAM_REQUIRED:'Treasure Hunt requires a two-member team.',
+  DUPLICATE_REGISTRATION:'This participant is already registered. Use the existing registration check.',
   ALREADY_IN_TEAM:'One of these participants is already assigned to a Treasure Hunt team.',
   AUTHENTICATION_FAILED:'Email or password is incorrect.',
   NOT_AUTHORIZED:'You are not authorized to perform this action.'
