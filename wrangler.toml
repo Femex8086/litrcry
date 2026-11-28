@@ -1,4 +1,3 @@
 name = "cmptliteracy"
 compatibility_date = "2026-11-28"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = "."
