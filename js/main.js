@@ -97,4 +97,10 @@ document.addEventListener('keydown',e=>{const m=$('#modal [role=dialog]');if(!m)
  if(e.key==='Escape')closeModal();
  if(e.key==='Tab'){const f=[...m.querySelectorAll('input,select,button,textarea')].filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+// Supabase redirects recovery links with tokens in the URL hash. Route the verified
+// recovery session to the password form instead of letting the hash router show login.
+supabaseClient.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY'&&route()!=='admin-reset-password')go('admin-reset-password');
+});
+
 draw();
