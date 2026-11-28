@@ -72,7 +72,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const id=e.targe
  if(id==='sf'){const g=i=>document.getElementById(i),o=fromInp(g('s-o').value),d=fromInp(g('s-dl').value);
   if(o&&d&&d<=o){g('serr').textContent='The deadline must be later than the opening date.';return}
   if(!g('s-n').value.trim()){g('serr').textContent='Enter an event name.';return}
-  try{await svc.updateSettings({eventName:g('s-n').value.trim(),tagline:g('s-t').value.trim(),eventDate:fromInp(g('s-d').value),venue:g('s-v').value.trim(),description:g('s-ds').value.trim(),contactDetails:g('s-c').value.trim(),registrationEnabled:g('s-e').checked,registrationOpensAt:o,registrationDeadline:d});g('serr').textContent='';toast('Settings saved')}catch(error){g('serr').textContent=apiErrorMessage(error,'Settings could not be saved. Try again.')}}
+  try{await svc.updateSettings({eventName:g('s-n').value.trim(),tagline:g('s-t').value.trim(),eventDate:fromInp(g('s-d').value),venue:g('s-v').value.trim(),description:g('s-ds').value.trim(),registrationEnabled:g('s-e').checked,registrationOpensAt:o,registrationDeadline:d});g('serr').textContent='';toast('Settings saved')}catch(error){g('serr').textContent=apiErrorMessage(error,'Settings could not be saved. Try again.')}}
  if(id==='ef'){const e2=EM;if(!normName(e2.fullName)){$('#eerr').textContent='Enter a full name.';return}
   if(!normMobile(e2.mobile)){$('#eerr').textContent='Enter a valid 10-digit mobile number.';return}
   if(!e2.selectedActivities.length){$('#eerr').textContent='Select at least one activity.';return}
