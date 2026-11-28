@@ -23,6 +23,8 @@ async function apiRequest(routeName,{method='GET',params={},query,body,responseT
  if(!supported.includes(routeName))throw new ApiError('BACKEND_NOT_CONFIGURED');
  const endpoint='https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-api';
  const headers={Accept:'application/json','Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'};
+ const {data:authData}=await supabaseClient.auth.getSession();
+ if(authData?.session?.access_token)headers.Authorization='Bearer '+authData.session.access_token;
  let response;
  try{
   response=await fetch(endpoint,{method:'POST',headers,cache:'no-store',body:JSON.stringify({action:routeName,method,params,query,body})});
