@@ -137,8 +137,8 @@ const svc={
  },
  async logout(){await supabaseClient.auth.signOut()},
  async requestPasswordReset(email){
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(String(email||'').trim().toLowerCase(),{redirectTo:window.location.origin+'/index.html#admin-reset-password'});
-  if(error)throw new ApiError('RESET_EMAIL_FAILED');
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(String(email||'').trim().toLowerCase(),{redirectTo:'https://cmptrliteracy.pages.dev/index.html#admin-reset-password'});
+  if(error){if(error.status===429||error.code==='over_email_send_rate_limit')throw new ApiError('RESET_EMAIL_RATE_LIMITED');throw new ApiError('RESET_EMAIL_FAILED')}
   return true;
  },
  async updateAdminPassword(password){
