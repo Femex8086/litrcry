@@ -97,6 +97,15 @@ function adminRegistrationBody(p){return{
 }}
 
 const svc={
+ async checkExistingParticipant(fullName,mobile){
+  const response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-participant-check',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'},
+   body:JSON.stringify({full_name:normName(fullName),mobile:normMobile(mobile)})
+  });
+  let result;try{result=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+  if(!response.ok||result?.ok!==true)throw new ApiError(result?.code||'LOOKUP_FAILED',response.status);
+  return{isTreasureHuntMember:Boolean(result.is_treasure_hunt_member),feeCovered:Boolean(result.fee_covered)};
+ },
  async getSettings(){return mapSettings(await apiRequest('publicSettings'))},
  async getActivities(){return mapActivities(await apiRequest('activeActivities'))},
  async registerParticipant(f){
