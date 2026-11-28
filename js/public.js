@@ -39,7 +39,7 @@ ${fld('Mobile number','mobile',{type:'tel',ph:'9000000001',ac:'tel'})}${fld('Ema
 <section class="card p-5 grid gap-3">
 <div><h2 class="font-bold">Registration fee</h2><p class="text-sm text-slate-500">₹50 per student · ${hunt?'2 participants':'1 participant'} · Total ₹${hunt?'100':'50'}</p></div>
 <div class="flex flex-col sm:flex-row sm:items-center gap-3"><div class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"><p class="text-xs text-slate-500">Pay to UPI ID</p><p class="font-semibold select-all break-all">farismsc563@oksbi</p></div><a class="btn-p text-center sm:shrink-0" href="upi://pay?pa=farismsc563%40oksbi&pn=Faris%20Moideen&am=${hunt?'100.00':'50.00'}&cu=INR&tn=DIGITAL%20IQ%202026%20Registration">Pay Now · ₹${hunt?'100':'50'}</a></div>
-<p class="text-xs text-slate-500">Opens a UPI app on supported devices. Complete the payment in your app. Payment is not verified automatically by this button.</p>
+
 </section>
 ${hunt?`<section class="card p-5 grid gap-4"><div><h2 class="font-bold">Treasure Hunt team</h2><p class="text-sm text-slate-500">Each team has exactly two participants: you and one team member.</p></div>${fld('Team name','teamName')}
 <div class="rounded-xl bg-blue-50 p-3 text-sm"><p class="font-semibold">Participant 1 (main registrant)</p><p class="text-slate-600">${esc(normName(F.fullName))||'Your name'} · ${esc(normMobile(F.mobile))||'Your mobile number'}</p></div>
