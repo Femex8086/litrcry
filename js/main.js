@@ -32,6 +32,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'scroll':navOpen=false;if(route()!=='home'){scrollTo=v;go('home')}else{navOpen=false;draw().then(()=>document.getElementById(v)?.scrollIntoView())}break;
   case'navtoggle':navOpen=!navOpen;draw();break;case'navclose':navOpen=false;break;
   case'retry':draw();break;
+  case'paynow':paymentOpen=!paymentOpen;draw();break;
   case'preact':if(!F.acts.includes(v)){F.acts.push(v);if(v==='hunt')F.members=[{fullName:'',mobile:''}]}break;
   case'tact':{const on=F.acts.includes(v);F.acts=on?F.acts.filter(x=>x!==v):[...F.acts,v];if(v==='hunt')F.members=on?[]:[{fullName:'',mobile:''}];draw();break}
   case'copy':try{await navigator.clipboard.writeText(v);toast('Registration ID copied')}catch{toast('Select the ID and copy it manually','err')}break;
