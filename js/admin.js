@@ -7,11 +7,25 @@ function layout(r,body){const L=[['admin','Overview'],['admin-registrations','Re
  return`<div class="md:flex min-h-screen"><aside class="md:w-56 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:min-h-screen"><div class="flex items-center justify-between">${brand}<button class="md:hidden btn-s !px-3" data-do="navtoggle" aria-expanded="${navOpen}">Menu</button></div>
 <nav aria-label="Admin" class="${navOpen?'grid':'hidden'} md:grid gap-1 mt-4 text-sm font-semibold">${L.map(l=>`<a href="#${l[0]}" data-do="navclose" ${r===l[0]?'aria-current="page"':''} class="rounded-lg px-3 py-3 md:py-2 ${r===l[0]?'bg-blue-50 text-blue-700':'text-slate-600 hover:bg-slate-50'}">${l[1]}</a>`).join('')}<button class="text-left rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50" data-do="logout">Logout</button></nav></aside><main class="flex-1 p-4 md:p-8 min-w-0">${body}</main></div>`}
 const sk=()=>`<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">${'<div class="sk h-24"></div>'.repeat(4)}</div><div class="sk h-48 mt-6"></div>`;
-function overview(rs,summary){const dc={};rs.forEach(r=>{const d=r.department==='Other'?(r.customDepartment||'Other'):r.department;dc[d]=(dc[d]||0)+1});const mx=Math.max(1,...Object.values(dc)),counts=summary.activities||{};
- const st=[['Total registrations',summary.registered_participants],['3D Game Challenge',counts.game||0],['Digital Treasure Hunt',counts.hunt||0],['Reaction Master',counts.react||0]];
+function overview(rs,summary){
+ const dc={};rs.forEach(r=>{const d=r.department==='Other'?(r.customDepartment||'Other'):r.department;dc[d]=(dc[d]||0)+1});
+ const mx=Math.max(1,...Object.values(dc)),counts=summary.activities||{};
+ // Count unique two-person teams, not the two participant registrations.
+ const teams=new Map();
+ rs.forEach(r=>{
+  const t=r.treasureHuntTeam;
+  if(!t||!Array.isArray(t.members)||t.members.length!==2)return;
+  const memberKey=t.members.map(m=>normMobile(m.mobile)).sort().join(':');
+  if(!memberKey||memberKey===':')return;
+  if(!teams.has(memberKey))teams.set(memberKey,{teamName:t.teamName||'Treasure Hunt team',members:t.members});
+ });
+ const teamList=[...teams.values()];
+ const st=[['Total registrations',summary.registered_participants],['3D Game Challenge',counts.game||0],['Treasure Hunt Teams',teamList.length],['Reaction Master',counts.react||0]];
  return`<h1 class="text-2xl font-extrabold">Overview</h1><div class="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">${st.map(s=>`<div class="card p-5"><p class="text-sm text-slate-500">${s[0]}</p><p class="text-3xl font-extrabold mt-1">${s[1]}</p></div>`).join('')}</div>
 <div class="mt-6 grid lg:grid-cols-2 gap-6"><section class="card p-5"><h2 class="font-bold">Department-wise registrations</h2>${rs.length?Object.entries(dc).map(([d,n])=>`<div class="mt-3"><div class="flex justify-between text-sm"><span>${esc(d)}</span><span class="font-semibold">${n}</span></div><div class="h-2 bg-slate-100 rounded-full mt-1"><div class="h-2 rounded-full bg-gradient-to-r from-blue-500 to-violet-500" style="width:${n/mx*100}%"></div></div></div>`).join(''):'<p class="text-sm text-slate-500 mt-3">No registrations yet.</p>'}</section>
-<section class="card p-5"><h2 class="font-bold">Recent registrations</h2>${rs.length?rs.slice(0,5).map(r=>`<div class="flex justify-between text-sm py-2 border-b border-slate-100 last:border-0"><span>${esc(r.fullName)}<br><span class="text-xs text-slate-500">${r.registrationId}</span></span><span class="text-xs text-slate-500">${r.createdAt.toLocaleDateString('en-IN')}</span></div>`).join(''):'<p class="text-sm text-slate-500 mt-3">When students register, they appear here.</p>'}</section></div>`}
+<section class="card p-5"><h2 class="font-bold">Treasure Hunt teams</h2>${teamList.length?teamList.map((t,i)=>`<div class="py-3 border-b border-slate-100 last:border-0"><div class="flex justify-between gap-2"><span class="font-semibold text-sm">${esc(t.teamName)}</span><span class="text-xs text-slate-500">Team ${i+1}</span></div><ul class="mt-1 text-sm text-slate-600">${t.members.map(m=>`<li>${esc(m.fullName)} ${m.isLeader?'(main registrant)':''}</li>`).join('')}</ul></div>`).join(''):'<p class="text-sm text-slate-500 mt-3">No Treasure Hunt teams registered yet.</p>'}</section>
+<section class="card p-5 lg:col-span-2"><h2 class="font-bold">Recent registrations</h2>${rs.length?rs.slice(0,5).map(r=>`<div class="flex justify-between text-sm py-2 border-b border-slate-100 last:border-0"><span>${esc(r.fullName)}<br><span class="text-xs text-slate-500">${r.registrationId}</span></span><span class="text-xs text-slate-500">${r.createdAt.toLocaleDateString('en-IN')}</span></div>`).join(''):'<p class="text-sm text-slate-500 mt-3">When students register, they appear here.</p>'}</section></div>`
+}
 const filt=()=>{const q=A.q.trim().toLowerCase();return A.regs.filter(r=>(!q||r.fullName.toLowerCase().includes(q)||r.mobile.includes(q))&&(!A.dept||r.department===A.dept)&&(!A.year||r.year===A.year)&&(!A.act||r.selectedActivities.includes(A.act)))};
 function tbl(){const rs=filt();if(!A.regs.length)return`<div class="card p-10 text-center"><p class="font-bold">No registrations yet</p><p class="text-sm text-slate-500 mt-1">New registrations from the public form show up here.</p></div>`;
  if(!rs.length)return`<div class="card p-10 text-center"><p class="font-bold">No matching registrations</p><p class="text-sm text-slate-500 mt-1">Clear a filter or try a different search.</p></div>`;
