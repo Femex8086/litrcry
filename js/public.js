@@ -33,7 +33,7 @@ ${failed?`<div role="alert" class="mt-5 rounded-xl border border-red-200 bg-red-
 ${fld('Full name','fullName',{ac:'name'})}
 <div><label class="lbl" for="f-department">Department</label>${sel('f-department',DEPTS,F.department,'data-f="department"','Select department')}${er('department')}</div>
 ${F.department==='Other'?fld('Your department','customDepartment'):''}
-<div><label class="lbl" for="f-year">Year of study</label>${sel('f-year',YEARS,F.year,'data-f="year"','Select year')}${er('year')}</div>
+<div><label class="lbl" for="f-year">Year of study</label>${sel('f-year',yearsForDepartment(F.department),F.year,'data-f="year"','Select year')}${er('year')}</div>
 ${fld('Mobile number','mobile',{type:'tel',ph:'9000000001',ac:'tel'})}${fld('Email address','email',{type:'email',ac:'email'})}</section>
 <section class="card p-5"><h2 class="font-bold">Activities</h2><p class="text-sm text-slate-500">Select one or more.</p><div class="mt-3 grid sm:grid-cols-3 gap-3">${activities.map(a=>{const k=a.code,on=F.acts.includes(k);return`<button type="button" data-do="tact" data-v="${k}" aria-pressed="${on}" class="text-left rounded-xl border-2 p-3 transition ${on?'border-blue-600 bg-blue-50':'border-slate-200 bg-white'}"><span class="${ACT[k].c} w-9 h-9 rounded-lg grid place-items-center">${ic(k,'w-5 h-5')}</span><span class="block mt-2 text-sm font-bold">${esc(a.name)}</span><span class="text-xs text-slate-500">${on?'Selected':'Tap to select'}</span></button>`}).join('')}</div>${er('acts')}</section>
 ${hunt?`<section class="card p-5 grid gap-4"><div><h2 class="font-bold">Treasure Hunt team</h2><p class="text-sm text-slate-500">Each team has exactly two participants: you and one team member.</p></div>${fld('Team name','teamName')}
