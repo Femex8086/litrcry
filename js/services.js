@@ -150,7 +150,7 @@ const svc={
  async verifyPayment(id,amountReceived){return apiRequest('adminPaymentVerify',{method:'POST',params:{id},body:{amount_received:amountReceived}})},
  async rejectPayment(id,reason){return apiRequest('adminPaymentReject',{method:'POST',params:{id},body:{reason}})},
  async updateSettings(p){
-  const result=await apiRequest('adminSettingsUpdate',{method:'PATCH',body:{event_name:p.eventName,tagline:p.tagline,venue:p.venue,description:p.description,contact_details:p.contactDetails,registration_enabled:p.registrationEnabled,registration_opens_at:p.registrationOpensAt?.toISOString()||null}});
+  const result=await apiRequest('adminSettingsUpdate',{method:'PATCH',body:{event_name:p.eventName,tagline:p.tagline,venue:p.venue,description:p.description,registration_enabled:p.registrationEnabled,registration_opens_at:p.registrationOpensAt?.toISOString()||null}});
   return mapSettings(result);
  },
  async exportRegistrations(filters={}){return apiRequest('adminCsvExport',{query:filters,responseType:'text'})}
