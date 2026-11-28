@@ -51,7 +51,7 @@ function validate(){const e={};const t=v=>String(v||'').trim();
  if(!normName(F.fullName))e.fullName='Enter your full name.';
  if(!F.department)e.department='Select a department.';else if(F.department==='Other'&&!t(F.customDepartment))e.customDepartment='Enter your department.';
  if(!F.year)e.year='Select your year.';if(!normMobile(F.mobile))e.mobile='Enter a 10-digit mobile number starting with 6–9 (optional +91).';
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t(F.email)))e.email='Enter a valid email address.';
+ if(t(F.email)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t(F.email)))e.email='Enter a valid email address.';
  if(!F.acts.length)e.acts='Select at least one activity.';if(!F.agree)e.agree='You must confirm to continue.';
  if(F.acts.includes('hunt')){if(!t(F.teamName))e.teamName='Enter a team name.';
   const member=F.members[0]||{};
