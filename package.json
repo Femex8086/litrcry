@@ -4,7 +4,6 @@
   "version": "1.0.0",
   "description": "DIGITAL IQ 2026 Cloudflare Pages backend",
   "dependencies": {
-    "events": "^3.3.0",
-    "pg": "^8.16.3"
+    "postgres": "^3.4.7"
   }
 }
