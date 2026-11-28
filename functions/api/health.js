@@ -1,11 +1,15 @@
 import { Client } from "pg";
 
 export async function onRequestGet({ env }) {
-  if (!env.HYPERDRIVE?.connectionString) {
-    return Response.json({ ok: false, code: "DATABASE_BINDING_MISSING" }, { status: 503 });
+  const connectionString = env.APP_SERVER_HYPERDRIVE?.connectionString;
+  if (!connectionString) {
+    return Response.json({ ok: false, code: "DATABASE_BINDING_MISSING" }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store" }
+    });
   }
 
-  const client = new Client({ connectionString: env.HYPERDRIVE.connectionString });
+  const client = new Client({ connectionString });
   try {
     await client.connect();
     const result = await client.query("select 1 as connected");
