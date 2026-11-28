@@ -18,24 +18,19 @@ function apiRoute(name,params={}){
 }
 
 async function apiRequest(routeName,{method='GET',params={},query,body,responseType='json'}={}){
- let url=apiRoute(routeName,params);
- if(query){const qs=new URLSearchParams();for(const [key,value] of Object.entries(query))if(value!==undefined&&value!==null&&value!=='')qs.set(key,String(value));if(qs.size)url+=`?${qs}`}
- const headers={Accept:responseType==='json'?'application/json':(responseType==='text'?'text/csv':'*/*')};
- const options={method,credentials:'same-origin',cache:'no-store',headers};
- if(body!==undefined){headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+ const supported=['publicSettings','activeActivities','participantRegistration','teamRegistration'];
+ if(!supported.includes(routeName))throw new ApiError('BACKEND_NOT_CONFIGURED');
+ const endpoint='https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-api';
+ const headers={Accept:'application/json','Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'};
  let response;
- try{response=await fetch(url,options)}catch{throw new ApiError('NETWORK_ERROR')}
- let payload=null;
- if(responseType==='blob')payload=await response.blob();
- else if(responseType==='text')payload=await response.text();
- else if(response.status!==204){try{payload=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}}
- if(!response.ok){
-  const code=payload&&typeof payload==='object'&&(payload.code||payload.error?.code);
-  throw new ApiError(typeof code==='string'?code:'REQUEST_FAILED',response.status);
- }
+ try{
+  response=await fetch(endpoint,{method:'POST',headers,cache:'no-store',body:JSON.stringify({action:routeName,method,params,query,body})});
+ }catch{throw new ApiError('NETWORK_ERROR')}
+ let payload;
+ try{payload=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+ if(!response.ok||payload?.ok===false)throw new ApiError(typeof payload?.code==='string'?payload.code:'REQUEST_FAILED',response.status);
  return payload;
 }
-
 function mapSettings(raw){
  const x=raw?.event_settings||raw;
  if(!x||typeof x!=='object'||typeof x.event_name!=='string'||typeof x.registration_enabled!=='boolean')throw new ApiError('INVALID_SERVER_RESPONSE');
