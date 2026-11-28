@@ -19,7 +19,7 @@ const DEPTS=['Chemistry','Computer Science','Mathematics','Zoology','Physics','C
 const UG_YEARS=['1st Year','2nd Year','3rd Year'];
 const PG_YEARS=['PG 1st Year','PG 2nd Year'];
 const YEARS=[...UG_YEARS,...PG_YEARS];
-const yearsForDepartment=department=>department==='Computer Science'?[...UG_YEARS,...PG_YEARS]:UG_YEARS;
+const yearsForDepartment=department=>department==='Computer Science'?[...UG_YEARS,...PG_YEARS]:department==='Data Science'?['1st Year']:UG_YEARS;
 const IC={
  game:'<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M3 7l9 5 9-5"/>',
  hunt:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v3M17 21h4"/>',
