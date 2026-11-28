@@ -61,7 +61,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'csvdl':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#csvt').value],{type:'text/csv'}));a.download='digital-iq-2026-registrations.csv';a.click();break}
   case'csvcp':{const t=$('#csvt');t.select();try{await navigator.clipboard.writeText(t.value);toast('CSV copied')}catch{toast('Press Ctrl+C to copy the selected text','err')}break}}});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.f){F[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='department'){F.year='';draw()} if(E[t.dataset.f]){delete E[t.dataset.f]}}
+ if(t.dataset.f){F[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='fullName'||t.dataset.f==='mobile'){participantCheck=null;participantCheckError=''}if(t.dataset.f==='department'){F.year='';draw()} if(E[t.dataset.f]){delete E[t.dataset.f]}}
  else if(t.dataset.m!==undefined){F.members[+t.dataset.m][t.dataset.k]=t.value;if(t.dataset.k==='department')draw()}
  else if(t.dataset.a){A[t.dataset.a]=t.value;clearTimeout(filterTimer);filterTimer=setTimeout(async()=>{try{A.regs=await svc.list({search:A.q,department:A.dept,year:A.year,activityCode:A.act});if(route()==='admin-registrations')$('#tbl').innerHTML=tbl()}catch(error){if(route()==='admin-registrations')$('#tbl').innerHTML=backendErrorPanel(error)}},250)}
  else if(t.dataset.e){EM[t.dataset.e]=t.value;if(t.dataset.e==='department'){const f=t.id;$('#modal [role=dialog]').innerHTML=editForm();const n=document.getElementById(f);n&&n.focus()}}
