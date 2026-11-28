@@ -1,6 +1,15 @@
 /* ---------- render ---------- */
 let rid=0;
 let filterTimer=null;
+let publicDataCache=null,publicDataPromise=null,publicDataFetchedAt=0;
+async function getPublicData(force=false){
+ if(!force&&publicDataCache&&Date.now()-publicDataFetchedAt<60000)return publicDataCache;
+ if(publicDataPromise)return publicDataPromise;
+ publicDataPromise=Promise.all([svc.getSettings(),svc.getActivities()])
+  .then(([settings,activities])=>{publicDataCache={settings,activities};publicDataFetchedAt=Date.now();return publicDataCache})
+  .finally(()=>{publicDataPromise=null});
+ return publicDataPromise;
+}
 function backendErrorPanel(error){return`<div class="card p-8 text-center" role="alert"><h1 class="text-xl font-extrabold">Backend unavailable</h1><p class="mt-3 text-sm text-slate-600">${esc(apiErrorMessage(error,'The server could not load this page.'))}</p><button class="btn-s mt-5" data-do="retry">Try again</button></div>`}
 async function draw(){const r=route(),my=++rid,app=$('#app');
  if(r==='admin-login'){app.innerHTML=adminLogin();return}
@@ -14,7 +23,7 @@ async function draw(){const r=route(),my=++rid,app=$('#app');
    const result=await Promise.all(jobs);if(my!==rid)return;const[s,rs,summary]=result;A.regs=rs;
    app.innerHTML=layout(r,r==='admin'?overview(rs,summary):r==='admin-registrations'?regsPg():settingsPg(s));return;
   }
-  const[s,activities]=await Promise.all([svc.getSettings(),svc.getActivities()]);if(my!==rid)return;
+  const {settings:s,activities}=await getPublicData();if(my!==rid)return;
   app.innerHTML=r==='register'?register(s,activities):r==='success'?successPg(s):home(s,activities);
   if(scrollTo){const t=document.getElementById(scrollTo);scrollTo=null;t&&t.scrollIntoView()}
  }catch(error){if(my!==rid)return;
