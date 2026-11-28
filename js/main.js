@@ -17,7 +17,13 @@ async function draw(){const r=route(),my=++rid,app=$('#app');
   const[s,activities]=await Promise.all([svc.getSettings(),svc.getActivities()]);if(my!==rid)return;
   app.innerHTML=r==='register'?register(s,activities):r==='success'?successPg(s):home(s,activities);
   if(scrollTo){const t=document.getElementById(scrollTo);scrollTo=null;t&&t.scrollIntoView()}
- }catch(error){if(my!==rid)return;app.innerHTML=r.startsWith('admin')?layout(r,backendErrorPanel(error)):backendErrorPanel(error)}
+ }catch(error){if(my!==rid)return;
+  if(r==='home'){
+   const s={eventName:'DIGITAL IQ 2026',tagline:'Learn Smart. Think Digital. Stay Ahead.',eventDate:new Date('2026-12-02T08:00:00Z'),venue:'Mary Matha Arts & Science College, Mananthavady, Kerala',description:'A computer-literacy event organized by the IT Club – Department of Computer Science. Explore digital challenges, test your skills and learn something new.',contactDetails:'',registrationEnabled:true,registrationOpensAt:null,registrationDeadline:new Date('2026-12-02T08:00:00Z')};
+   const activities=['game','hunt','react'].map(code=>({code,name:ACT[code].n}));
+   app.innerHTML=home(s,activities);
+  }else{app.innerHTML=r.startsWith('admin')?layout(r,backendErrorPanel(error)):backendErrorPanel(error)}
+ }
 }
 window.addEventListener('hashchange',()=>{navOpen=false;closeModal();if(!route().startsWith('admin-reg'))A.regs=null;window.scrollTo(0,0);draw()});
 /* ---------- events ---------- */
