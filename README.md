@@ -1,6 +1,6 @@
 # DIGITAL IQ 2026
 
-Static HTML/CSS/vanilla JavaScript frontend. The original page layout and styles are retained.
+Static HTML/CSS/vanilla JavaScript frontend. The Original page layout and styles are retained.
 
 ## Backend status
 
