@@ -37,7 +37,7 @@ async function draw(){const r=route(),my=++rid,app=$('#app');
   else app.innerHTML=r.startsWith('admin')?layout(r,backendErrorPanel(error)):backendErrorPanel(error)
  }
 }
-window.addEventListener('hashchange',()=>{navOpen=false;closeModal();if(!route().startsWith('admin-reg'))A.regs=null;window.scrollTo(0,0);draw()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/(?:^|&)access_token=|(?:^|&)type=recovery|error_code=otp_expired/.test(h))return;navOpen=false;closeModal();if(!route().startsWith('admin-reg'))A.regs=null;window.scrollTo(0,0);draw()});
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b)return;const v=b.dataset.v;
  switch(b.dataset.do){
@@ -97,10 +97,20 @@ document.addEventListener('keydown',e=>{const m=$('#modal [role=dialog]');if(!m)
  if(e.key==='Escape')closeModal();
  if(e.key==='Tab'){const f=[...m.querySelectorAll('input,select,button,textarea')].filter(x=>!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
-// Supabase redirects recovery links with tokens in the URL hash. Route the verified
-// recovery session to the password form instead of letting the hash router show login.
-supabaseClient.auth.onAuthStateChange((event)=>{
- if(event==='PASSWORD_RECOVERY'&&route()!=='admin-reset-password')go('admin-reset-password');
+// Supabase may replace the requested URL fragment with its auth tokens. Do not let
+// the normal hash router render the login page while that callback is being processed.
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY'&&session){
+  history.replaceState(null,'',location.pathname+location.search+'#admin-reset-password');
+  draw();
+ }
 });
-
-draw();
+// Handle a recovery session already restored before this page's first render.
+(async()=>{
+ const h=location.hash.slice(1);
+ if(/(?:^|&)type=recovery(?:&|$)/.test(h)){
+  const {data}=await supabaseClient.auth.getSession();
+  if(data?.session){history.replaceState(null,'',location.pathname+location.search+'#admin-reset-password');}
+ }
+ draw();
+})();
