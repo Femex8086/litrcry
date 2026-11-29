@@ -19,7 +19,7 @@ function apiRoute(name,params={}){
 }
 
 async function apiRequest(routeName,{method='GET',params={},query,body,responseType='json'}={}){
- const supported=['publicSettings','activeActivities','participantRegistration','teamRegistration','adminSession','adminOverview','adminRegistrations','adminSettingsUpdate','adminBootstrap'];
+ const supported=['publicSettings','activeActivities','participantRegistration','teamRegistration','adminSession','adminOverview','adminRegistrations','adminRegistration','adminRegistrationUpdate','adminRegistrationCancel','adminSettingsUpdate','adminBootstrap','adminCsvExport','participantStatus','feeQuote','paymentSubmission','adminPayments','adminPaymentVerify','adminPaymentReject'];
  if(!supported.includes(routeName))throw new ApiError('BACKEND_NOT_CONFIGURED');
  const endpoint='https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-api';
  const headers={Accept:'application/json','Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'};
