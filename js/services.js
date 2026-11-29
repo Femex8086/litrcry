@@ -149,6 +149,14 @@ const svc={
   await supabaseClient.auth.signOut();
   return true;
  },
+ async connectGoogleDrive(){
+  const {data}=await supabaseClient.auth.getSession();
+  if(!data?.session?.access_token)throw new ApiError('NOT_AUTHORIZED');
+  let response;try{response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-drive-oauth-callback',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'start'})})}catch{throw new ApiError('NETWORK_ERROR')}
+  let result;try{result=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+  if(!response.ok||result?.ok!==true||typeof result.authorization_url!=='string'||!result.authorization_url.startsWith('https://accounts.google.com/'))throw new ApiError(result?.code||'DRIVE_CONNECT_FAILED',response.status);
+  return result.authorization_url;
+ },
  async getOverview(){const result=await apiRequest('adminOverview');if(!result||!Number.isFinite(Number(result.registered_participants))||!result.activities||typeof result.activities!=='object')throw new ApiError('INVALID_SERVER_RESPONSE');return result},
  async list(filters={}){
   const all=[];const limit=250;let offset=0;
