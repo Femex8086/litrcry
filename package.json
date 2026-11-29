@@ -1,0 +1,9 @@
+{
+  "name": "digital-iq-2026",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DIGITAL IQ 2026 Cloudflare Pages backend",
+  "dependencies": {
+    "postgres": "^3.4.7"
+  }
+}

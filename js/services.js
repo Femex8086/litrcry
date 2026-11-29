@@ -1,3 +1,4 @@
+const supabaseClient=window.supabase.createClient('https://irkndpnqkextbcbgypdi.supabase.co','sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 /* ---------- server API client ----------
    No route is assumed to exist. Cloudflare Pages must inject a reviewed
    window.DIQ_API_ROUTES map before this file is loaded. Missing routes fail
@@ -18,24 +19,21 @@ function apiRoute(name,params={}){
 }
 
 async function apiRequest(routeName,{method='GET',params={},query,body,responseType='json'}={}){
- let url=apiRoute(routeName,params);
- if(query){const qs=new URLSearchParams();for(const [key,value] of Object.entries(query))if(value!==undefined&&value!==null&&value!=='')qs.set(key,String(value));if(qs.size)url+=`?${qs}`}
- const headers={Accept:responseType==='json'?'application/json':(responseType==='text'?'text/csv':'*/*')};
- const options={method,credentials:'same-origin',cache:'no-store',headers};
- if(body!==undefined){headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+ const supported=['publicSettings','activeActivities','participantRegistration','teamRegistration','adminSession','adminOverview','adminRegistrations','adminSettingsUpdate','adminBootstrap'];
+ if(!supported.includes(routeName))throw new ApiError('BACKEND_NOT_CONFIGURED');
+ const endpoint='https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-api';
+ const headers={Accept:'application/json','Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'};
+ const {data:authData}=await supabaseClient.auth.getSession();
+ if(authData?.session?.access_token)headers.Authorization='Bearer '+authData.session.access_token;
  let response;
- try{response=await fetch(url,options)}catch{throw new ApiError('NETWORK_ERROR')}
- let payload=null;
- if(responseType==='blob')payload=await response.blob();
- else if(responseType==='text')payload=await response.text();
- else if(response.status!==204){try{payload=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}}
- if(!response.ok){
-  const code=payload&&typeof payload==='object'&&(payload.code||payload.error?.code);
-  throw new ApiError(typeof code==='string'?code:'REQUEST_FAILED',response.status);
- }
+ try{
+  response=await fetch(endpoint,{method:'POST',headers,cache:'no-store',body:JSON.stringify({action:routeName,method,params,query,body})});
+ }catch{throw new ApiError('NETWORK_ERROR')}
+ let payload;
+ try{payload=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+ if(!response.ok||payload?.ok===false)throw new ApiError(typeof payload?.code==='string'?payload.code:'REQUEST_FAILED',response.status);
  return payload;
 }
-
 function mapSettings(raw){
  const x=raw?.event_settings||raw;
  if(!x||typeof x!=='object'||typeof x.event_name!=='string'||typeof x.registration_enabled!=='boolean')throw new ApiError('INVALID_SERVER_RESPONSE');
@@ -97,6 +95,15 @@ function adminRegistrationBody(p){return{
 }}
 
 const svc={
+ async checkExistingParticipant(fullName,mobile){
+  const response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-participant-check',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'},
+   body:JSON.stringify({full_name:normName(fullName),mobile:normMobile(mobile)})
+  });
+  let result;try{result=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+  if(!response.ok||result?.ok!==true)throw new ApiError(result?.code||'LOOKUP_FAILED',response.status);
+  return{isTreasureHuntMember:Boolean(result.is_treasure_hunt_member),feeCovered:Boolean(result.fee_covered)};
+ },
  async getSettings(){return mapSettings(await apiRequest('publicSettings'))},
  async getActivities(){return mapActivities(await apiRequest('activeActivities'))},
  async registerParticipant(f){
@@ -114,12 +121,56 @@ const svc={
  async quoteFee(fullName,mobile){const result=await apiRequest('feeQuote',{method:'POST',body:{full_name:normName(fullName),mobile:normMobile(mobile)}});if(result?.ok!==true||!Number.isFinite(Number(result.amount_rupees)))throw new ApiError(result?.code||'INVALID_SERVER_RESPONSE');return result},
  async submitUtrPayment({fullName,mobile,utr}){const result=await apiRequest('paymentSubmission',{method:'POST',body:{full_name:normName(fullName),mobile:normMobile(mobile),utr:String(utr||'').trim()}});if(result?.ok!==true||!result.payment_id||result.status!=='pending')throw new ApiError(result?.code||'INVALID_SERVER_RESPONSE');return result},
  async login(email,password){
-  const result=await apiRequest('adminLogin',{method:'POST',body:{email:String(email||'').trim(),password:String(password||'')}});
-  if(result?.authenticated!==true)throw new ApiError('AUTHENTICATION_FAILED');
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email:String(email||'').trim().toLowerCase(),password:String(password||'')});
+  if(error)throw new ApiError('AUTHENTICATION_FAILED');
+  const session=data?.session;
+  if(!session)throw new ApiError('AUTHENTICATION_FAILED');
+  try{const result=await apiRequest('adminSession');if(result?.authenticated!==true)throw new ApiError('NOT_AUTHORIZED');}
+  catch(error){await supabaseClient.auth.signOut();throw error;}
   return true;
  },
- async getAdminSession(){try{const result=await apiRequest('adminSession');return result?.authenticated===true}catch(error){if(error.status===401||error.status===403)return false;throw error}},
- async logout(){await apiRequest('adminLogout',{method:'POST',body:{}})},
+ async sendAdminSetupInvite(){const result=await apiRequest('adminBootstrap',{method:'POST',body:{email:'farismc563@gmail.com'}});if(result?.ok!==true)throw new ApiError(result?.code||'SETUP_EMAIL_FAILED');return true},
+ async getAdminSession(){
+  const {data}=await supabaseClient.auth.getSession();if(!data?.session)return false;
+  try{const result=await apiRequest('adminSession');return result?.authenticated===true}
+  catch(error){if(error.status===401||error.status===403||error.code==='NOT_AUTHORIZED')return false;throw error}
+ },
+ async logout(){await supabaseClient.auth.signOut()},
+ async requestPasswordReset(email){
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(String(email||'').trim().toLowerCase(),{redirectTo:'https://cmptrliteracy.pages.dev/#admin-reset-password'});
+  if(error){if(error.status===429||error.code==='over_email_send_rate_limit')throw new ApiError('RESET_EMAIL_RATE_LIMITED');throw new ApiError('RESET_EMAIL_FAILED')}
+  return true;
+ },
+ async updateAdminPassword(password){
+  const {data}=await supabaseClient.auth.getSession();
+  if(!data?.session)throw new ApiError('RECOVERY_SESSION_INVALID');
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error)throw new ApiError('PASSWORD_UPDATE_FAILED');
+  await supabaseClient.auth.signOut();
+  return true;
+ },
+ async uploadPaymentScreenshot({registrationCode,mobile,file}){
+  if(!(file instanceof File)||file.size<1||file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw new ApiError('INVALID_SCREENSHOT');
+  const form=new FormData();form.append('registration_code',registrationCode);form.append('mobile',normMobile(mobile));form.append('file',file,file.name);
+  let response;try{response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-payment-screenshot',{method:'POST',headers:{'apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'},body:form})}catch{throw new ApiError('NETWORK_ERROR')}
+  let result;try{result=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+  if(!response.ok||result?.ok!==true)throw new ApiError(result?.code||'SCREENSHOT_UPLOAD_FAILED',response.status);
+  return true;
+ },
+ async getPaymentScreenshot(registrationCode){
+  const {data}=await supabaseClient.auth.getSession();if(!data?.session?.access_token)throw new ApiError('NOT_AUTHORIZED');
+  const response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-payment-screenshot?registration_code='+encodeURIComponent(registrationCode),{headers:{'apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4','Authorization':'Bearer '+data.session.access_token}});
+  if(!response.ok)throw new ApiError('SCREENSHOT_NOT_AVAILABLE',response.status);
+  return await response.blob();
+ },
+ async connectGoogleDrive(){
+  const {data}=await supabaseClient.auth.getSession();
+  if(!data?.session?.access_token)throw new ApiError('NOT_AUTHORIZED');
+  let response;try{response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-drive-oauth-callback',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4','Authorization':'Bearer '+data.session.access_token},body:JSON.stringify({action:'start'})})}catch{throw new ApiError('NETWORK_ERROR')}
+  let result;try{result=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+  if(!response.ok||result?.ok!==true||typeof result.authorization_url!=='string'||!result.authorization_url.startsWith('https://accounts.google.com/'))throw new ApiError(result?.code||'DRIVE_CONNECT_FAILED',response.status);
+  return result.authorization_url;
+ },
  async getOverview(){const result=await apiRequest('adminOverview');if(!result||!Number.isFinite(Number(result.registered_participants))||!result.activities||typeof result.activities!=='object')throw new ApiError('INVALID_SERVER_RESPONSE');return result},
  async list(filters={}){
   const all=[];const limit=250;let offset=0;
@@ -141,7 +192,7 @@ const svc={
  async verifyPayment(id,amountReceived){return apiRequest('adminPaymentVerify',{method:'POST',params:{id},body:{amount_received:amountReceived}})},
  async rejectPayment(id,reason){return apiRequest('adminPaymentReject',{method:'POST',params:{id},body:{reason}})},
  async updateSettings(p){
-  const result=await apiRequest('adminSettingsUpdate',{method:'PATCH',body:{event_name:p.eventName,tagline:p.tagline,venue:p.venue,description:p.description,contact_details:p.contactDetails,registration_enabled:p.registrationEnabled,registration_opens_at:p.registrationOpensAt?.toISOString()||null}});
+  const result=await apiRequest('adminSettingsUpdate',{method:'PATCH',body:{event_name:p.eventName,tagline:p.tagline,venue:p.venue,description:p.description,registration_enabled:p.registrationEnabled,registration_opens_at:p.registrationOpensAt?.toISOString()||null}});
   return mapSettings(result);
  },
  async exportRegistrations(filters={}){return apiRequest('adminCsvExport',{query:filters,responseType:'text'})}
@@ -156,6 +207,12 @@ function apiErrorMessage(error,fallback='The request could not be completed. Ple
   REQUEST_UNAVAILABLE:'We could not verify those details. Check them and try again.',
   IDENTITY_REQUIRES_REVIEW:'We could not verify those details. Contact the event organizers.',
   INVALID_TEAM:'Enter the second participant’s name and a different valid mobile number.',
+  INVALID_EMAIL:'Enter a valid email address or leave the email field empty.',
+  INVALID_DETAILS:'Check your name, mobile number, department and year.',
+  INVALID_ACTIVITIES:'Select at least one available activity.',
+  ACTIVITY_UNAVAILABLE:'One of the selected activities is currently unavailable.',
+  TEAM_REQUIRED:'Treasure Hunt requires a two-member team.',
+  DUPLICATE_REGISTRATION:'This participant is already registered. Use the existing registration check.',
   ALREADY_IN_TEAM:'One of these participants is already assigned to a Treasure Hunt team.',
   AUTHENTICATION_FAILED:'Email or password is incorrect.',
   NOT_AUTHORIZED:'You are not authorized to perform this action.'

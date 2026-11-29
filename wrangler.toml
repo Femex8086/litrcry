@@ -1,0 +1,8 @@
+name = "cmptrliteracy"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-28"
+compatibility_flags = ["nodejs_compat"]
+
+[[hyperdrive]]
+binding = "APP_SERVER_HYPERDRIVE"
+id = "7ae03f1219564185bb97975dfc2476d0"
