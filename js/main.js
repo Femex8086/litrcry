@@ -44,6 +44,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'scroll':navOpen=false;if(route()!=='home'){scrollTo=v;go('home')}else{navOpen=false;draw().then(()=>document.getElementById(v)?.scrollIntoView())}break;
   case'navtoggle':navOpen=!navOpen;draw();break;case'navclose':navOpen=false;break;
   case'retry':draw();break;
+  case'connect-drive':{b.disabled=true;b.textContent='Connecting…';try{const url=await svc.connectGoogleDrive();window.location.assign(url)}catch(error){b.disabled=false;b.textContent='Connect Google Drive';toast(apiErrorMessage(error,'Could not start Google Drive connection. Try again.'),'err')}break;}
   case'paynow':paymentOpen=!paymentOpen;draw();break;
   case'check-participant':{
    if(!normName(F.fullName)||!normMobile(F.mobile)){participantCheckError='Enter your full name and a valid mobile number first.';draw();break}
