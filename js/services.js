@@ -215,7 +215,9 @@ function apiErrorMessage(error,fallback='The request could not be completed. Ple
   DUPLICATE_REGISTRATION:'This participant is already registered. Use the existing registration check.',
   ALREADY_IN_TEAM:'One of these participants is already assigned to a Treasure Hunt team.',
   AUTHENTICATION_FAILED:'Email or password is incorrect.',
-  NOT_AUTHORIZED:'You are not authorized to perform this action.'
+  NOT_AUTHORIZED:'You are not authorized to perform this action.',
+  REGISTRATION_NOT_FOUND:'This registration could not be found. Refresh the registrations list and try again.',
+  CANCELLATION_FAILED:'The registration could not be cancelled. Please try again.'
  };
  return messages[error?.code]||fallback;
 }
