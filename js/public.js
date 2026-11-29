@@ -15,6 +15,17 @@ return nav()+`<main><section class="grid-bg"><div class="max-w-6xl mx-auto px-4 
 <div><p class="text-sm font-semibold text-violet-600">IT Club · Department of Computer Science</p><h1 class="mt-3 text-4xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight">${esc(s.eventName)}</h1><p class="mt-4 text-xl font-semibold text-blue-600">${esc(s.tagline)}</p>
 <p class="mt-4 text-slate-600 max-w-md">${esc(s.description)}</p><div class="mt-7 flex flex-wrap gap-3"><a href="#register" class="btn-p">Register now</a><button data-do="scroll" data-v="activities" class="btn-s">Explore activities</button></div></div>
 <div class="relative">${chip()}<div class="bits text-xs mt-2 h-14 select-none" aria-hidden="true">${bits}</div></div></div></section>
+<section class="max-w-6xl mx-auto px-4 pt-12">
+<div class="card p-6 md:p-9 overflow-hidden relative">
+<div class="absolute right-0 top-0 w-40 h-40 rounded-full bg-blue-50 -translate-y-1/2 translate-x-1/3" aria-hidden="true"></div>
+<div class="relative grid md:grid-cols-[1.2fr_1fr] gap-7 items-center">
+<div><p class="text-sm font-bold uppercase tracking-wider text-blue-600">2 December · Computer Literacy Day</p><h2 class="mt-2 text-2xl md:text-3xl font-extrabold">Technology is for everyone.</h2><p class="mt-3 text-slate-600 leading-relaxed">Computer Literacy Day reminds us that digital skills are essential for learning, communication and everyday life. It is a chance to explore technology, build confidence and make the digital world more accessible to everyone.</p></div>
+<div class="grid grid-cols-3 gap-2 text-center">
+<div class="rounded-xl bg-blue-50 p-3"><div class="text-xl">⌨️</div><p class="mt-2 text-sm font-bold">Learn</p><p class="mt-1 text-xs text-slate-500">Build digital skills</p></div>
+<div class="rounded-xl bg-violet-50 p-3"><div class="text-xl">💡</div><p class="mt-2 text-sm font-bold">Explore</p><p class="mt-1 text-xs text-slate-500">Discover technology</p></div>
+<div class="rounded-xl bg-sky-50 p-3"><div class="text-xl">🚀</div><p class="mt-2 text-sm font-bold">Create</p><p class="mt-1 text-xs text-slate-500">Turn ideas into action</p></div>
+</div>
+</div></div></section>
 <section class="max-w-6xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">${[['Digital learning','Build everyday computer skills.'],['Technology awareness','See how technology shapes daily life.'],['Innovation','Try new ideas through live challenges.'],['Student participation','Open to every department.']].map(h=>`<div class="card p-5"><p class="font-bold">${h[0]}</p><p class="text-sm text-slate-600 mt-1">${h[1]}</p></div>`).join('')}</section>
 <section id="activities" class="max-w-6xl mx-auto px-4 py-10"><h2 class="text-3xl font-extrabold">Activities</h2><p class="text-slate-600 mt-2">Choose from the active event activities.</p><div class="mt-6 grid md:grid-cols-3 gap-5">${activities.map(actCard).join('')}</div></section>
 <section id="about" class="max-w-6xl mx-auto px-4 py-10"><div class="card p-6 md:p-10 grid md:grid-cols-2 gap-8"><div><h2 class="text-3xl font-extrabold">About the event</h2></div><p class="text-slate-600 leading-relaxed">DIGITAL IQ 2026 is a computer-literacy event for the whole college. It combines hands-on challenges with digital awareness, so students from commerce to English to statistics can test their skills, learn something new and meet people from other departments.</p></div></section>
