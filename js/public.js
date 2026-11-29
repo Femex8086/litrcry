@@ -58,7 +58,7 @@ ${er('team')}</section>`:''}
 <div class="mt-4"><label class="lbl" for="payment-proof">Upload payment screenshot <span class="text-red-600">*</span></label><input id="payment-proof" class="inp" type="file" accept="image/jpeg,image/png,image/webp" data-payment-proof required aria-required="true"><p class="mt-1 text-xs text-slate-500">Required for every registration · JPG, PNG or WEBP · Maximum 5 MB. Select an image before submitting.</p><p id="payment-proof-selected" class="mt-2 text-sm text-emerald-700" ${paymentScreenshot?'':'hidden'}>Selected: ${paymentScreenshot?esc(paymentScreenshot.name):''}</p><p id="payment-proof-error" class="mt-1 text-xs text-red-600" ${E.paymentScreenshot?'':'hidden'}>${E.paymentScreenshot||''}</p></div>
 </section>
 <section class="card p-5"><label class="flex gap-3 text-sm items-start"><input type="checkbox" class="mt-1 w-4 h-4" data-f="agree" ${F.agree?'checked':''}><span>I agree to the event rules and confirm that the information provided is correct.</span></label>${er('agree')}
-<button class="btn-p mt-4" ${busy?'disabled':''}>${busy?'Submitting…':'Submit registration'}</button></section></form></main>`+footer(s)}
+<button class="btn-p mt-4" ${busy?'disabled':''}>${busy?'Submitting…':'Submit registration'}</button></section></form><div class="mt-8 pb-4 text-center"><a href="#admin-login" class="text-xs font-semibold text-slate-400 hover:text-blue-600">Admin login</a></div></main>`+footer(s)}
 function validate(){const e={};const t=v=>String(v||'').trim();
  if(!normName(F.fullName))e.fullName='Enter your full name.';
  if(!F.department)e.department='Select a department.';else if(F.department==='Other'&&!t(F.customDepartment))e.customDepartment='Enter your department.';
