@@ -149,6 +149,20 @@ const svc={
   await supabaseClient.auth.signOut();
   return true;
  },
+ async uploadPaymentScreenshot({registrationCode,mobile,file}){
+  if(!(file instanceof File)||file.size<1||file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw new ApiError('INVALID_SCREENSHOT');
+  const form=new FormData();form.append('registration_code',registrationCode);form.append('mobile',normMobile(mobile));form.append('file',file,file.name);
+  let response;try{response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-payment-screenshot',{method:'POST',headers:{'apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4'},body:form})}catch{throw new ApiError('NETWORK_ERROR')}
+  let result;try{result=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
+  if(!response.ok||result?.ok!==true)throw new ApiError(result?.code||'SCREENSHOT_UPLOAD_FAILED',response.status);
+  return true;
+ },
+ async getPaymentScreenshot(registrationCode){
+  const {data}=await supabaseClient.auth.getSession();if(!data?.session?.access_token)throw new ApiError('NOT_AUTHORIZED');
+  const response=await fetch('https://irkndpnqkextbcbgypdi.supabase.co/functions/v1/diq-payment-screenshot?registration_code='+encodeURIComponent(registrationCode),{headers:{'apikey':'sb_publishable_vNgNoDaOPvrdOsvGhp9-tA_qwurOFD4','Authorization':'Bearer '+data.session.access_token}});
+  if(!response.ok)throw new ApiError('SCREENSHOT_NOT_AVAILABLE',response.status);
+  return await response.blob();
+ },
  async connectGoogleDrive(){
   const {data}=await supabaseClient.auth.getSession();
   if(!data?.session?.access_token)throw new ApiError('NOT_AUTHORIZED');
