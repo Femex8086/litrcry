@@ -44,7 +44,7 @@ ${er('team')}</section>`:''}
 <section class="card p-5 grid gap-3">
 <div><h2 class="font-bold">Registration fee</h2><p class="text-sm text-slate-500">₹50 per participant · Total ₹${feeAmount}</p></div>
 <div class="flex flex-col sm:flex-row sm:items-center gap-3"><div class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"><p class="text-xs text-slate-500">Pay to UPI ID</p><p class="font-semibold select-all break-all">farismc563@okicici</p></div>${feeAmount>0?`<a class="btn-p text-center sm:shrink-0" href="upi://pay?pa=farismc563%40okicici&pn=Faris%20Moideen&am=${feeAmount.toFixed(2)}&cu=INR&tn=DIGITAL%20IQ%202026%20Registration">Pay Now · ₹${feeAmount}</a>`:`<span class="rounded-full bg-emerald-100 px-5 py-2.5 text-center text-sm font-semibold text-emerald-800">No payment required</span>`}</div>
-${feeAmount>0?`<div class="mt-4"><label class="lbl" for="payment-proof">Upload payment screenshot</label><input id="payment-proof" class="inp" type="file" accept="image/jpeg,image/png,image/webp" data-payment-proof><p class="mt-1 text-xs text-slate-500">JPG, PNG or WEBP · Maximum 5 MB. Upload after completing your UPI payment.</p>${paymentScreenshot?`<p class="mt-2 text-sm text-emerald-700">Selected: ${esc(paymentScreenshot.name)}</p>`:''}</div>`:''}
+<div class="mt-4"><label class="lbl" for="payment-proof">Upload image <span class="text-red-600">*</span></label><input id="payment-proof" class="inp" type="file" accept="image/jpeg,image/png,image/webp" data-payment-proof required aria-required="true"><p class="mt-1 text-xs text-slate-500">Required for every registration · JPG, PNG or WEBP · Maximum 5 MB. Upload the requested image to continue.</p>${paymentScreenshot?`<p class="mt-2 text-sm text-emerald-700">Selected: ${esc(paymentScreenshot.name)}</p>`:'' }${E.paymentScreenshot?`<p class="mt-1 text-xs text-red-600">${E.paymentScreenshot}</p>`:''}</div>
 </section>
 <section class="card p-5"><label class="flex gap-3 text-sm items-start"><input type="checkbox" class="mt-1 w-4 h-4" data-f="agree" ${F.agree?'checked':''}><span>I agree to the event rules and confirm that the information provided is correct.</span></label>${er('agree')}
 <button class="btn-p mt-4" ${busy?'disabled':''}>${busy?'Submitting…':'Submit registration'}</button></section></form></main>`+footer(s)}
@@ -53,7 +53,7 @@ function validate(){const e={};const t=v=>String(v||'').trim();
  if(!F.department)e.department='Select a department.';else if(F.department==='Other'&&!t(F.customDepartment))e.customDepartment='Enter your department.';
  if(!F.year)e.year='Select your year.';if(!normMobile(F.mobile))e.mobile='Enter a 10-digit mobile number starting with 6–9 (optional +91).';
  if(t(F.email)&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t(F.email)))e.email='Enter a valid email address.';
- if(!F.acts.length)e.acts='Select at least one activity.';if(!F.agree)e.agree='You must confirm to continue.';
+ if(!F.acts.length)e.acts='Select at least one activity.';if(!paymentScreenshot)e.paymentScreenshot='Upload the required image before submitting the form.';if(!F.agree)e.agree='You must confirm to continue.';
  if(F.acts.includes('hunt')){if(!t(F.teamName))e.teamName='Enter a team name.';
   const member=F.members[0]||{};
   if(!normName(member.fullName))e.member='Enter the second participant’s full name.';
