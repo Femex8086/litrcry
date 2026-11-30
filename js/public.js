@@ -38,7 +38,7 @@ function register(s,activities){const av=getRegistrationAvailability(s,new Date(
  const state=(t,m)=>`<main class="max-w-xl mx-auto px-4 py-20 text-center"><div class="card p-10"><h1 class="text-2xl font-extrabold">${t}</h1><p class="mt-3 text-slate-600">${m}</p><a href="#home" class="btn-p mt-6">Back to home</a></div></main>`;
  if(av==='closed')return nav()+state('Registration Closed','Registration for the Computer Literacy Day Programme is not accepting new entries. Contact the event organizers if you need help.');
  if(av==='not_open_yet')return nav()+state('Registration Not Yet Open','Registration starts on '+fmt(s.registrationOpensAt)+'. Check back then.');
- const hunt=F.acts.includes('hunt')&&!participantCheck?.isTreasureHuntMember,feeAmount=(participantCheck?.isTreasureHuntMember||participantCheck?.feeCovered)?0:(hunt?50:25),visibleActivities=activities.filter(a=>!(a.code==='hunt'&&participantCheck?.isTreasureHuntMember)),dep=F.department==='Other'?(F.customDepartment||'Other'):F.department;
+ const hunt=F.acts.includes('hunt')&&!participantCheck?.isTreasureHuntMember,feeAmount=(participantCheck?.isTreasureHuntMember||participantCheck?.feeCovered)?0:(hunt?50:25),visibleActivities=activities.filter(a=>!(a.code==='hunt'&&participantCheck?.isTreasureHuntMember));
  return nav()+`<main class="max-w-3xl mx-auto px-4 py-10"><h1 class="text-3xl font-extrabold">Register for the Computer Literacy Day Programme</h1><p class="text-slate-600 mt-2">All fields are required unless marked otherwise.</p>
 ${failed?`<div role="alert" class="mt-5 rounded-xl border border-red-200 bg-red-50 text-red-800 p-4 text-sm">${esc(failureText||'Registration could not be completed. Please try again.')}</div>`:''}
 <form id="rf" class="mt-6 grid gap-6" novalidate><section class="card p-5 grid sm:grid-cols-2 gap-4"><h2 class="sm:col-span-2 font-bold">Personal information</h2>
@@ -73,7 +73,7 @@ function validate(){const e={};const t=v=>String(v||'').trim();
   else if(normMobile(member.mobile)===normMobile(F.mobile))e.member='Each participant must use a different mobile number.'}
  return e}
 async function submit(){E=validate();failed=false;failureText='';if(Object.keys(E).length){draw();const x=document.querySelector('[aria-invalid="true"],.text-red-600');x&&x.scrollIntoView({block:'center'});return}
- busy=true;draw();const dep=v=>v;
+ busy=true;draw();
  const p={fullName:normName(F.fullName),department:F.department,customDepartment:F.department==='Other'?normName(F.customDepartment):undefined,year:F.year,mobile:normMobile(F.mobile),email:F.email.trim(),selectedActivities:[...F.acts]};
  if(F.acts.includes('hunt'))p.treasureHuntTeam={teamName:normName(F.teamName),members:[{fullName:p.fullName,mobile:p.mobile,isLeader:true},{fullName:normName(F.members[0]?.fullName),mobile:normMobile(F.members[0]?.mobile),isLeader:false}]};
  try{const r=await svc.create(p);let screenshotUploaded=false,screenshotError=false;if(paymentScreenshot){try{await svc.uploadPaymentScreenshot({registrationCode:r.registrationId,mobile:p.mobile,file:paymentScreenshot});screenshotUploaded=true}catch(uploadError){screenshotError=true}}success={id:r.registrationId,acts:r.selectedActivities,team:r.treasureHuntTeam||null,screenshotUploaded,screenshotError};paymentScreenshot=null;F=blank();busy=false;go('success')}catch(x){busy=false;failed=true;failureText=apiErrorMessage(x,'Registration could not be completed. Please try again.');draw();window.scrollTo({top:0,behavior:'smooth'})}}
