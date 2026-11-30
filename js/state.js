@@ -1,6 +1,6 @@
 /* ---------- state ---------- */
 const blank=()=>({fullName:'',department:'',customDepartment:'',year:'',mobile:'',email:'',acts:[],teamName:'',members:[],agree:false});
-let F=blank(),E={},busy=false,failed=false,failureText='',success=null,paymentScreenshot=null,paymentPreviewUrl=null,A={q:'',dept:'',year:'',act:'',regs:null},EM=null,opener=null,pwShow=false,navOpen=false,scrollTo=null,paymentOpen=false,participantCheck=null,checkingParticipant=false,participantCheckError='';
+let F=blank(),E={},busy=false,failed=false,failureText='',success=null,paymentScreenshot=null,paymentPreviewUrl=null,A={q:'',dept:'',year:'',act:'',regs:null},EM=null,opener=null,pwShow=false,navOpen=false,scrollTo=null,paymentOpen=false,participantCheck=null,checkingParticipant=false,participantCheckError='',player2Check=null,checkingPlayer2=false,player2CheckError='';
 const $=s=>document.querySelector(s);
 const route=()=>location.hash.slice(1)||'home';
 const go=r=>{location.hash=r};
