@@ -76,12 +76,10 @@ create table private.participants (
   constraint participants_mobile_unique unique (mobile)
 );
 
-create sequence private.registration_code_seq start with 1 increment by 1;
-
 create table private.registrations (
   id uuid primary key default gen_random_uuid(),
   registration_code text not null unique
-    default ('DIQ26-' || lpad(nextval('private.registration_code_seq'::regclass)::text, 3, '0')),
+    default ('DIQ26-' || upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6))),
   participant_id uuid not null unique references private.participants(id) on delete restrict,
   admission_number text,
   status text not null default 'registered'
