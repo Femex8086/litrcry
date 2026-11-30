@@ -1,6 +1,6 @@
 /* ---------- render ---------- */
 let rid=0;
-let filterTimer=null,participantLookupTimer=null,participantLookupKey='';
+let filterTimer=null,participantLookupTimer=null;
 let publicDataCache=null,publicDataPromise=null,publicDataFetchedAt=0;
 async function getPublicData(force=false){
  if(!force&&publicDataCache&&Date.now()-publicDataFetchedAt<60000)return publicDataCache;
@@ -45,22 +45,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'navtoggle':navOpen=!navOpen;draw();break;case'navclose':navOpen=false;break;
   case'retry':draw();break;
   case'connect-drive':{b.disabled=true;b.textContent='Connecting…';try{const url=await svc.connectGoogleDrive();window.location.assign(url)}catch(error){b.disabled=false;b.textContent='Connect Google Drive';toast(apiErrorMessage(error,'Could not start Google Drive connection. Try again.'),'err')}break;}
-  case'paynow':paymentOpen=!paymentOpen;draw();break;
-  case'check-participant':{
-   if(!normName(F.fullName)||!normMobile(F.mobile)){participantCheckError='Enter your full name and a valid mobile number first.';draw();break}
-   checkingParticipant=true;participantCheckError='';draw();
-   try{
-    participantCheck=await svc.checkExistingParticipant(F.fullName,F.mobile);
-    if(participantCheck.isTreasureHuntMember)F.acts=F.acts.filter(x=>x!=='hunt');
-    checkingParticipant=false;draw();
-   }catch(error){
-    checkingParticipant=false;
-    participantCheckError=error.code==='RATE_LIMITED'?'Too many checks. Please wait and try again.':'Could not check these details. Please try again.';
-    draw();
-   }
-   break;
-  }
-  case'preact':if(!F.acts.includes(v)){F.acts.push(v);if(v==='hunt')F.members=[{fullName:'',mobile:''}]}break;
   case'tact':{const on=F.acts.includes(v);F.acts=on?F.acts.filter(x=>x!==v):[...F.acts,v];if(v==='hunt')F.members=on?[]:[{fullName:'',mobile:''}];draw();break}
   case'copy':try{await navigator.clipboard.writeText(v);toast('Registration ID copied')}catch{toast('Select the ID and copy it manually','err')}break;
   case'pw':pwShow=!pwShow;{const a=$('#l-e').value;draw().then(()=>{$('#l-e').value=a})}break;
@@ -76,8 +60,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'csvcp':{const t=$('#csvt');t.select();try{await navigator.clipboard.writeText(t.value);toast('CSV copied')}catch{toast('Press Ctrl+C to copy the selected text','err')}break}}});
 document.addEventListener('change',e=>{const t=e.target;if(t.matches('[data-payment-proof]')){const file=t.files?.[0]||null;if(file&&(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))){paymentScreenshot=null;t.value='';const selected=document.getElementById('payment-proof-selected');if(selected){selected.textContent='';selected.hidden=true}toast('Choose a JPG, PNG or WEBP image up to 5 MB.','err');return}paymentScreenshot=file;E.paymentScreenshot='';const selected=document.getElementById('payment-proof-selected');if(selected){selected.textContent=file?'Selected: '+file.name:'';selected.hidden=!file}const error=document.getElementById('payment-proof-error');if(error){error.textContent='';error.hidden=true}}});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.f){F[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='fullName'||t.dataset.f==='mobile'){participantCheck=null;participantCheckError='';clearTimeout(participantLookupTimer);participantLookupKey='';participantLookupTimer=setTimeout(async()=>{const name=normName(F.fullName),mobile=normMobile(F.mobile);if(name.length<2||!/^[6-9]\d{9}$/.test(mobile))return;const key=name.toLowerCase()+'|'+mobile;if(key===participantLookupKey)return;participantLookupKey=key;const active=document.activeElement,activeId=active?.id;try{participantCheck=await svc.checkExistingParticipant(name,mobile);if(participantCheck.isTreasureHuntMember)F.acts=F.acts.filter(x=>x!=='hunt');await draw();if(activeId)document.getElementById(activeId)?.focus()}catch(error){participantCheckError=error.code==='RATE_LIMITED'?'Too many checks. Please wait and try again.':'Could not check payment status. Use the check button to retry.';const activeNow=document.activeElement;const id=activeNow?.id;await draw();if(id)document.getElementById(id)?.focus()}},900)}if(t.dataset.f==='department'){F.year='';draw()} if(E[t.dataset.f]){delete E[t.dataset.f]}}
- else if(t.dataset.m!==undefined){F.members[+t.dataset.m][t.dataset.k]=t.value;if(t.dataset.k==='fullName'||t.dataset.k==='mobile'){const r=document.getElementById('player2-check-result');if(r)r.textContent=''}if(t.dataset.k==='department')draw()}
+ if(t.dataset.f){F[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;if(t.dataset.f==='fullName'||t.dataset.f==='mobile'){participantCheck=null;participantCheckError='';clearTimeout(participantLookupTimer);participantLookupKey='';participantLookupTimer=setTimeout(async()=>{const name=normName(F.fullName),mobile=normMobile(F.mobile);if(name.length<2||!/^[6-9]\d{9}$/.test(mobile))return;const key=name.toLowerCase()+'|'+mobile;const active=document.activeElement,activeId=active?.id;try{participantCheck=await svc.checkExistingParticipant(name,mobile);if(participantCheck.isTreasureHuntMember)F.acts=F.acts.filter(x=>x!=='hunt');await draw();if(activeId)document.getElementById(activeId)?.focus()}catch(error){participantCheckError=error.code==='RATE_LIMITED'?'Too many checks. Please wait and try again.':'Could not check payment status. Please try again.';const activeNow=document.activeElement;const id=activeNow?.id;await draw();if(id)document.getElementById(id)?.focus()}},900)}if(t.dataset.f==='department'){F.year='';draw()} if(E[t.dataset.f]){delete E[t.dataset.f]}}
+ else if(t.dataset.m!==undefined){F.members[+t.dataset.m][t.dataset.k]=t.value;if(t.dataset.k==='department')draw()}
  else if(t.dataset.a){A[t.dataset.a]=t.value;clearTimeout(filterTimer);filterTimer=setTimeout(async()=>{try{A.regs=await svc.list({search:A.q,department:A.dept,year:A.year,activityCode:A.act});if(route()==='admin-registrations')$('#tbl').innerHTML=tbl()}catch(error){if(route()==='admin-registrations')$('#tbl').innerHTML=backendErrorPanel(error)}},250)}
  else if(t.dataset.e){EM[t.dataset.e]=t.value;if(t.dataset.e==='department'){const f=t.id;$('#modal [role=dialog]').innerHTML=editForm();const n=document.getElementById(f);n&&n.focus()}}
  else if(t.dataset.ea){const k=t.dataset.ea;EM.selectedActivities=t.checked?[...EM.selectedActivities,k]:EM.selectedActivities.filter(x=>x!==k)}});
