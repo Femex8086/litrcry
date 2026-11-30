@@ -29,3 +29,22 @@ svg,img{max-width:100%}
 .auth-card .btn-p{width:100%;min-height:46px;margin-top:16px}
 .auth-card .lbl{margin-bottom:7px}
 @media(max-width:480px){.auth-card{padding:24px 20px}}
+
+
+/* Final visual polish: consistent spacing, focus and responsive cards */
+[id]{scroll-margin-top:5.5rem}
+a,button{ -webkit-tap-highlight-color:transparent }
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #2563eb;outline-offset:3px}
+.inp[aria-invalid="true"]{border-color:#dc2626;background:#fffafa}
+.card{transition:box-shadow .18s ease,border-color .18s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .card:hover{box-shadow:0 12px 34px -16px rgba(40,90,170,.3)}
+  .btn-p:hover,.btn-s:hover{transform:translateY(-1px)}
+}
+#details dl>div{min-height:112px}
+#about .card{align-items:start}
+@media(max-width:639px){
+  #about .card{gap:1rem}
+  #details dl>div{min-height:0}
+  main>section{scroll-margin-top:5rem}
+}
