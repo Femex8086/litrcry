@@ -102,7 +102,7 @@ const svc={
   });
   let result;try{result=await response.json()}catch{throw new ApiError('INVALID_SERVER_RESPONSE',response.status)}
   if(!response.ok||result?.ok!==true)throw new ApiError(result?.code||'LOOKUP_FAILED',response.status);
-  return{isTreasureHuntMember:Boolean(result.is_treasure_hunt_member),feeCovered:Boolean(result.fee_covered)};
+  return{alreadyRegistered:Boolean(result.already_registered),identityMismatch:Boolean(result.identity_mismatch),isTreasureHuntMember:Boolean(result.is_treasure_hunt_member),feeCovered:Boolean(result.fee_covered)};
  },
  async getSettings(){return mapSettings(await apiRequest('publicSettings'))},
  async getActivities(){return mapActivities(await apiRequest('activeActivities'))},
