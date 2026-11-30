@@ -30,7 +30,7 @@ async function draw(){const r=route(),my=++rid,app=$('#app');
   app.innerHTML=r==='register'?register(s,activities):r==='success'?successPg(s):home(s,activities);
   if(scrollTo){const t=document.getElementById(scrollTo);scrollTo=null;t&&t.scrollIntoView()}
  }catch(error){if(my!==rid)return;
-  const fallbackSettings={eventName:'DIGITAL IQ 2026',tagline:'Learn Smart. Think Digital. Stay Ahead.',eventDate:new Date('2026-12-02T08:00:00Z'),venue:'Mary Matha Arts & Science College, Mananthavady, Kerala',description:'A computer-literacy event organized by the IT Club – Department of Computer Science. Explore digital challenges, test your skills and learn something new.',contactDetails:'',registrationEnabled:true,registrationOpensAt:null,registrationDeadline:new Date('2026-12-02T08:00:00Z')};
+  const fallbackSettings={eventName:'DIGITAL IQ 2026',tagline:'Computer Literacy Day Programme',eventDate:new Date('2026-12-02T08:00:00Z'),venue:'Mary Matha Arts & Science College, Mananthavady, Kerala',description:'A computer-literacy event organized by the IT Club – Department of Computer Science. Explore digital challenges, test your skills and learn something new.',contactDetails:'',registrationEnabled:true,registrationOpensAt:null,registrationDeadline:new Date('2026-12-02T08:00:00Z')};
   const fallbackActivities=['game','hunt','react'].map(code=>({code,name:ACT[code].n}));
   if(r==='home')app.innerHTML=home(fallbackSettings,fallbackActivities);
   else if(r==='register')app.innerHTML=register(fallbackSettings,fallbackActivities);
