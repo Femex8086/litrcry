@@ -34,7 +34,7 @@ function whatsappSendUrl(r){
  else if(mobile.startsWith('91')&&mobile.length===12)mobile=mobile.slice(2);
  else if(mobile.startsWith('0')&&mobile.length===11)mobile=mobile.slice(1);
  if(!/^[6-9]\d{9}$/.test(mobile))return null;
- const message=['DIGITAL IQ 2026 - Registration Details','','Registration ID: '+r.registrationId,'Student Name: '+r.fullName,'Registered Mobile Number: '+raw,'','Please save your Registration ID for future reference.'].join('\n');
+ const message=['DIGITAL IQ 2026 - Registration Details','Event Date: 02 December 2026','','Registration ID: '+r.registrationId,'Student Name: '+r.fullName,'Registered Mobile Number: '+raw,'','Student Portal: https://studportal.pages.dev/','','Please save your Registration ID and use the Student Portal link to access the games and leaderboard.'].join('\n');
  return 'https://wa.me/91'+mobile+'?text='+encodeURIComponent(message);
 }
 function whatsappButton(r,classes='btn-s'){
