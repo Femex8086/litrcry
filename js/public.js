@@ -36,10 +36,10 @@ const er=k=>E[k]?`<p class="text-xs text-red-600 mt-1">${E[k]}</p>`:'';
 const sel=(id,opts,val,attr,ph)=>`<select id="${id}" class="inp" ${attr}><option value="">${ph}</option>${opts.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select>`;
 function register(s,activities){const av=getRegistrationAvailability(s,new Date());
  const state=(t,m)=>`<main class="max-w-xl mx-auto px-4 py-20 text-center"><div class="card p-10"><h1 class="text-2xl font-extrabold">${t}</h1><p class="mt-3 text-slate-600">${m}</p><a href="#home" class="btn-p mt-6">Back to home</a></div></main>`;
- if(av==='closed')return nav()+state('Registration Closed','Registration for DIGITAL IQ 2026 is not accepting new entries. Contact the event organizers if you need help.');
+ if(av==='closed')return nav()+state('Registration Closed','Registration for the Computer Literacy Day Programme is not accepting new entries. Contact the event organizers if you need help.');
  if(av==='not_open_yet')return nav()+state('Registration Not Yet Open','Registration starts on '+fmt(s.registrationOpensAt)+'. Check back then.');
  const hunt=F.acts.includes('hunt')&&!participantCheck?.isTreasureHuntMember,feeAmount=(participantCheck?.isTreasureHuntMember||participantCheck?.feeCovered)?0:(hunt?100:50),visibleActivities=activities.filter(a=>!(a.code==='hunt'&&participantCheck?.isTreasureHuntMember)),dep=F.department==='Other'?(F.customDepartment||'Other'):F.department;
- return nav()+`<main class="max-w-3xl mx-auto px-4 py-10"><h1 class="text-3xl font-extrabold">Register for DIGITAL IQ 2026</h1><p class="text-slate-600 mt-2">All fields are required unless marked otherwise.</p>
+ return nav()+`<main class="max-w-3xl mx-auto px-4 py-10"><h1 class="text-3xl font-extrabold">Register for the Computer Literacy Day Programme</h1><p class="text-slate-600 mt-2">All fields are required unless marked otherwise.</p>
 ${failed?`<div role="alert" class="mt-5 rounded-xl border border-red-200 bg-red-50 text-red-800 p-4 text-sm">${esc(failureText||'Registration could not be completed. Please try again.')}</div>`:''}
 <form id="rf" class="mt-6 grid gap-6" novalidate><section class="card p-5 grid sm:grid-cols-2 gap-4"><h2 class="sm:col-span-2 font-bold">Personal information</h2>
 ${fld('Full name','fullName',{ac:'name'})}
