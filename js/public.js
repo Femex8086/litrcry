@@ -19,7 +19,7 @@ return nav()+`<main><section class="grid-bg"><div class="max-w-6xl mx-auto px-4 
 <div class="card p-6 md:p-9 overflow-hidden relative">
 <div class="absolute right-0 top-0 w-40 h-40 rounded-full bg-blue-50 -translate-y-1/2 translate-x-1/3" aria-hidden="true"></div>
 <div class="relative grid md:grid-cols-[1.2fr_1fr] gap-7 items-center">
-<div><p class="text-sm font-bold uppercase tracking-wider text-blue-600">3 December · Computer Literacy Day Programme</p><h2 class="mt-2 text-2xl md:text-3xl font-extrabold">Technology is for everyone.</h2><p class="mt-3 text-slate-600 leading-relaxed">Computer Literacy Day reminds us that digital skills are essential for learning, communication and everyday life. It is a chance to explore technology, build confidence and make the digital world more accessible to everyone.</p></div>
+<div><p class="text-sm font-bold uppercase tracking-wider text-blue-600">2 December · Computer Literacy Day Programme</p><h2 class="mt-2 text-2xl md:text-3xl font-extrabold">Technology is for everyone.</h2><p class="mt-3 text-slate-600 leading-relaxed">Computer Literacy Day reminds us that digital skills are essential for learning, communication and everyday life. It is a chance to explore technology, build confidence and make the digital world more accessible to everyone.</p></div>
 <div class="grid grid-cols-3 gap-2 text-center">
 <div class="rounded-xl bg-blue-50 p-3"><p class="mt-2 text-sm font-bold">Learn</p><p class="mt-1 text-xs text-slate-500">Build digital skills</p></div>
 <div class="rounded-xl bg-violet-50 p-3"><p class="mt-2 text-sm font-bold">Explore</p><p class="mt-1 text-xs text-slate-500">Discover technology</p></div>
