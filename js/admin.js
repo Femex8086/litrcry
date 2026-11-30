@@ -4,8 +4,8 @@ function adminLogin(){return`<main class="min-h-screen grid place-items-center p
 <div class="mt-4"><label class="lbl" for="l-p">Password</label><div class="flex gap-2"><input id="l-p" class="inp" type="${pwShow?'text':'password'}" autocomplete="current-password"><button type="button" class="btn-s !px-3" data-do="pw" aria-label="${pwShow?'Hide':'Show'} password">${pwShow?'Hide':'Show'}</button></div></div>
 <p id="lerr" role="alert" class="text-sm text-red-600 mt-3"></p><button class="btn-p w-full mt-3">Log in</button><a href="#admin-forgot-password" class="block w-full rounded-xl border border-blue-200 bg-blue-50 py-3 text-center text-sm font-bold text-blue-700 hover:bg-blue-100 mt-3">Forgot password?</a><a href="#home" class="block text-center text-sm text-blue-600 font-semibold mt-3">Back to site</a></form></main>`}
 function layout(r,body){const L=[['admin','Overview'],['admin-registrations','Registrations'],['admin-settings','Event Settings']];
- return`<div class="md:flex min-h-screen"><aside class="md:w-56 bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:min-h-screen"><div class="flex items-center justify-between">${brand}<button class="md:hidden btn-s !px-3" data-do="navtoggle" aria-expanded="${navOpen}">Menu</button></div>
-<nav aria-label="Admin" class="${navOpen?'grid':'hidden'} md:grid gap-1 mt-4 text-sm font-semibold">${L.map(l=>`<a href="#${l[0]}" data-do="navclose" ${r===l[0]?'aria-current="page"':''} class="rounded-lg px-3 py-3 md:py-2 ${r===l[0]?'bg-blue-50 text-blue-700':'text-slate-600 hover:bg-slate-50'}">${l[1]}</a>`).join('')}<button class="text-left rounded-lg px-3 py-2 text-blue-700 hover:bg-blue-50" data-do="connect-drive">Connect Google Drive</button><button class="text-left rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50" data-do="logout">Logout</button></nav></aside><main class="flex-1 p-4 md:p-8 min-w-0">${body}</main></div>`}
+ return`<div class="admin-shell min-h-screen"><aside class="admin-sidebar bg-white border-b md:border-b-0 md:border-r border-slate-200 p-4 md:min-h-screen"><div class="admin-brand-row flex items-center justify-between">${brand}<button class="admin-menu-toggle btn-s !px-3" data-do="navtoggle" aria-expanded="${navOpen}" aria-controls="admin-navigation">${navOpen?'Close':'Menu'}</button></div>
+<nav id="admin-navigation" aria-label="Admin" class="admin-navigation ${navOpen?'is-open':''} text-sm font-semibold">${L.map(l=>`<a href="#${l[0]}" data-do="navclose" ${r===l[0]?'aria-current="page"':''} class="rounded-lg px-3 py-3 md:py-2 ${r===l[0]?'bg-blue-50 text-blue-700':'text-slate-600 hover:bg-slate-50'}">${l[1]}</a>`).join('')}<button class="text-left rounded-lg px-3 py-2 text-blue-700 hover:bg-blue-50" data-do="connect-drive">Connect Google Drive</button><button class="text-left rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-50" data-do="logout">Logout</button></nav></aside><main class="admin-main flex-1 p-4 md:p-8 min-w-0">${body}</main></div>`}
 const sk=()=>`<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">${'<div class="sk h-24"></div>'.repeat(4)}</div><div class="sk h-48 mt-6"></div>`;
 function overview(rs,summary){
  const dc={};rs.forEach(r=>{const d=r.department==='Other'?(r.customDepartment||'Other'):r.department;dc[d]=(dc[d]||0)+1});
@@ -28,15 +28,18 @@ function overview(rs,summary){
 }
 const filt=()=>{const q=A.q.trim().toLowerCase();return A.regs.filter(r=>(!q||r.fullName.toLowerCase().includes(q)||r.mobile.includes(q))&&(!A.dept||r.department===A.dept)&&(!A.year||r.year===A.year)&&(!A.act||r.selectedActivities.includes(A.act)))};
 function whatsappSendUrl(r){
- const mobile=String(r.mobile||'').replace(/\\D/g,'');
- const national=mobile.startsWith('91')&&mobile.length===12?mobile.slice(2):mobile;
- if(!/^[6-9]\\d{9}$/.test(national))return null;
- const message=['DIGITAL IQ 2026 - Registration Details','','Registration ID: '+r.registrationId,'Student Name: '+r.fullName,'Registered Mobile Number: '+r.mobile,'','Please save your Registration ID for future reference.'].join('\\n');
- return 'https://wa.me/91'+national+'?text='+encodeURIComponent(message);
+ const raw=String(r.mobile||'').trim();
+ let mobile=raw.replace(/\D/g,'');
+ if(mobile.startsWith('0091'))mobile=mobile.slice(4);
+ else if(mobile.startsWith('91')&&mobile.length===12)mobile=mobile.slice(2);
+ else if(mobile.startsWith('0')&&mobile.length===11)mobile=mobile.slice(1);
+ if(!/^[6-9]\d{9}$/.test(mobile))return null;
+ const message=['DIGITAL IQ 2026 - Registration Details','','Registration ID: '+r.registrationId,'Student Name: '+r.fullName,'Registered Mobile Number: '+raw,'','Please save your Registration ID for future reference.'].join('\n');
+ return 'https://wa.me/91'+mobile+'?text='+encodeURIComponent(message);
 }
 function whatsappButton(r,classes='btn-s'){
  const url=whatsappSendUrl(r);
- return url?'<a class="'+classes+'" href="'+url+'" target="_blank" rel="noopener noreferrer">WhatsApp Send</a>':'<button class="'+classes+'" type="button" disabled title="No valid mobile number">WhatsApp unavailable</button>';
+ return url?'<a class="'+classes+'" href="'+url+'" target="_blank" rel="noopener noreferrer">WhatsApp Send</a>':'<button class="'+classes+'" type="button" disabled title="Enter a valid Indian mobile number">WhatsApp unavailable</button>';
 }
 function tbl(){const rs=filt();if(!A.regs.length)return`<div class="card p-10 text-center"><p class="font-bold">No registrations yet</p><p class="text-sm text-slate-500 mt-1">New registrations from the public form show up here.</p></div>`;
  if(!rs.length)return`<div class="card p-10 text-center"><p class="font-bold">No matching registrations</p><p class="text-sm text-slate-500 mt-1">Clear a filter or try a different search.</p></div>`;
