@@ -28,4 +28,4 @@ const ic=(k,c='w-6 h-6')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" str
 const ACT={
  game:{n:'3D GAME CHALLENGE',d:'A custom 3D endless-runner challenge inspired by popular endless-runner games.',t:'Individual',c:'text-blue-600 bg-blue-50'},
  hunt:{n:'TREASURE HUNT',d:'A team-based campus QR-code treasure hunt where participants solve clues and progress through stages.',t:'Team of 2',c:'text-violet-600 bg-violet-50'},
- react:{n:'WORD DEDUCTION GAME',d:'A Wordle-style word puzzle: guess the hidden five-letter word in six attempts using colour clues.',t:'Individual',c:'text-cyan-600 bg-cyan-50'}};
+ react:{n:'WORD DEDUCTION GAME',d:'A Wordle-style word puzzle: guess the hidden five-letter computer-related word in six attempts using colour clues.',t:'Individual',c:'text-cyan-600 bg-cyan-50'}};
