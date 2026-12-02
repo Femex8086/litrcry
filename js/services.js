@@ -46,7 +46,7 @@ function mapActivities(raw){
  if(!Array.isArray(rows))throw new ApiError('INVALID_SERVER_RESPONSE');
  return rows.map(row=>{
   const code=row?.code;
-  const name=code==='react'?ACT.react.n:(row?.display_name||row?.name);
+  const name=row?.display_name||row?.name;
   if(!code||!ACT[code]||typeof name!=='string')throw new ApiError('INVALID_SERVER_RESPONSE');
   return{code,name};
  });
