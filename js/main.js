@@ -59,12 +59,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'treasure-csv':try{
    const rows=(A.regs||[]).filter(r=>r.status==='registered'&&r.selectedActivities.includes('hunt')&&r.treasureHuntTeam&&Array.isArray(r.treasureHuntTeam.members)&&r.treasureHuntTeam.members.length===2);
    if(!rows.length){toast('No active Treasure Hunt team registrations to export.','err');break}
-   const escCell=value=>{let v=String(value??'').replace(/\\r?\\n/g,' ').trim();if(/^[=+\\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+   const escCell=value=>{let v=String(value??'').replace(/\r?\n/g,' ').trim();if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
    const header=['registration_id','team_name','participant_1_name','participant_1_mobile','participant_2_name','participant_2_mobile','department','year','email','registered_at','status'];
    const csv=[header,...rows.map(r=>{const members=r.treasureHuntTeam.members;return[r.registrationId,r.treasureHuntTeam.teamName,members[0].fullName,members[0].mobile,members[1].fullName,members[1].mobile,r.department,r.year,r.email,r.createdAt.toLocaleString('en-IN'),r.status]})].map(row=>row.map(escCell).join(',')).join('\\r\\n');
    modal(`<h2 class="text-lg font-extrabold">Treasure Hunt Registrations CSV</h2><p class="text-sm text-slate-500 mt-1">${rows.length} active two-member teams · Includes both participants' names and mobile numbers.</p><textarea id="treasureCsvText" class="inp mt-3 h-40 font-mono text-xs" readonly>${esc(csv)}</textarea><div class="flex flex-wrap gap-2 mt-4"><button class="btn-p" data-do="treasure-csvdl">Download CSV</button><button class="btn-s" data-do="treasure-csvcp">Copy CSV</button><button class="btn-s" data-do="mclose">Close</button></div>`);
   }catch(x){toast(apiErrorMessage(x,'Could not prepare Treasure Hunt CSV. Try again.'),'err')}break;
-  case'treasure-csvdl':{const text=$('#treasureCsvText').value;const url=URL.createObjectURL(new Blob(['\\uFEFF',text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='digital-iq-2026-treasure-hunt-registrations.csv';a.click();URL.revokeObjectURL(url);break}
+  case'treasure-csvdl':{const text=$('#treasureCsvText').value;const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='digital-iq-2026-treasure-hunt-registrations.csv';a.click();URL.revokeObjectURL(url);break}
   case'treasure-csvcp':{const t=$('#treasureCsvText');t.select();try{await navigator.clipboard.writeText(t.value);toast('Treasure Hunt CSV copied')}catch{toast('Press Ctrl+C to copy the selected text','err')}break}
   case'portal-csv':try{
    const rows=await svc.list({});
