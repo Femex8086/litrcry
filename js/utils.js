@@ -9,7 +9,6 @@ const fromInp=s=>s?new Date(Date.parse(s+':00Z')-19800000):null;
 function getRegistrationAvailability(s,now){
   if(!s.registrationEnabled)return'closed';
   if(s.registrationOpensAt&&now<s.registrationOpensAt)return'not_open_yet';
-  if(s.registrationDeadline&&now>s.registrationDeadline)return'closed';
   return'open';
 }
 /* ---------- types (documented) ----------
