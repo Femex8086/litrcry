@@ -57,7 +57,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]'
   case'delok':try{await svc.cancelRegistration(v);A.regs=A.regs.filter(r=>r.registrationId!==v);closeModal();$('#tbl').innerHTML=tbl();toast('Registration cancelled')}catch(x){toast(apiErrorMessage(x,'Could not cancel registration. Try again.'),'err')}break;
   case'csv':try{const csv=await svc.exportRegistrations({search:A.q,department:A.dept,year:A.year,activity_code:A.act});modal(`<h2 class="text-lg font-extrabold">Export CSV</h2><p class="text-sm text-slate-500 mt-1">CSV data was prepared by the secure server.</p><textarea id="csvt" class="inp mt-3 h-40 font-mono text-xs" readonly>${esc(csv)}</textarea><div class="flex gap-2 mt-4"><button class="btn-p" data-do="csvdl">Download file</button><button class="btn-s" data-do="csvcp">Copy text</button><button class="btn-s" data-do="mclose">Close</button></div>`)}catch(x){toast(apiErrorMessage(x,'Could not export registrations. Try again.'),'err')}break;
   case'treasure-csv':try{
-   const rows=(A.regs||[]).filter(r=>r.status==='registered'&&r.selectedActivities.includes('hunt')&&r.treasureHuntTeam&&Array.isArray(r.treasureHuntTeam.members)&&r.treasureHuntTeam.members.length===2);
+   const huntRows=await svc.list({activityCode:'hunt'});
+   const rows=huntRows.filter(r=>r.status==='registered'&&r.selectedActivities.includes('hunt')&&r.treasureHuntTeam&&Array.isArray(r.treasureHuntTeam.members)&&r.treasureHuntTeam.members.length===2);
    if(!rows.length){toast('No active Treasure Hunt team registrations to export.','err');break}
    const escCell=value=>{let v=String(value??'').replace(/\r?\n/g,' ').trim();if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
    const header=['registration_id','team_name','participant_1_name','participant_1_mobile','participant_2_name','participant_2_mobile','department','year','email','registered_at','status'];
