@@ -26,5 +26,5 @@ const IC={
 const ic=(k,c='w-6 h-6')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const ACT={
  game:{n:'3D GAME CHALLENGE',d:'A custom 3D endless-runner challenge inspired by popular endless-runner games.',t:'Individual',c:'text-blue-600 bg-blue-50'},
- hunt:{n:'TREASURE HUNT',d:'A team-based campus QR-code treasure hunt where participants solve clues and progress through stages.',t:'Team of 2',c:'text-violet-600 bg-violet-50'},
- react:{n:'WORD DEDUCTION GAME',d:'A Wordle-style word puzzle: guess the hidden five-letter computer-related word in six attempts using colour clues.',t:'Individual',c:'text-cyan-600 bg-cyan-50'}};
+ hunt:{n:'TREASURE HUNT',d:'A team-based campus treasure hunt where participants solve website riddles, find physical checkpoint codes and unlock the next clue.',t:'Team of 2',c:'text-violet-600 bg-violet-50'},
+ react:{n:'REACTION GAME',d:'Test your reflexes: wait for the signal, then tap as quickly as possible.',t:'Individual',c:'text-cyan-600 bg-cyan-50'}};
